@@ -135,3 +135,5 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 パフォーマンス最適化後、以下のコマンドスキルの実行を検討する:
 - `/audit-ui` — 最適化後の技術品質を総合監査
 - `/adapt-ui` — 最適化がモバイル等の各デバイスで有効か確認
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

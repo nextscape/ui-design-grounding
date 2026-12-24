@@ -155,3 +155,5 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - `/access-ui` — 画面全体のアクセシビリティ（キーボード・フォーカス・読み上げ・拡大）を検出して修正
 - `/audit-ui` — 堅牢化後の技術品質を総合監査
 - `/polish-ui` — 堅牢化で追加した要素の仕上げ
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

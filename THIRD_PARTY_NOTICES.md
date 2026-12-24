@@ -2,9 +2,9 @@
 
 このプラグインは [MIT License](LICENSE) で公開しています。ただし、下に挙げるファイルは、次の 3 つの著作物を元にした内容を含みます。3 つとも Apache License 2.0 で公開されているもので、その全文をこのファイルの末尾に載せています。
 
-**変更について**: 元の文章を、日本語への翻訳・要約・再構成・加筆によって変更しています（Nextscape Inc.）。原文のままのファイルはありません。元の作者が、このプラグインを推奨したり保証したりしているわけではありません。
+**変更について**: 元の文章を、日本語への翻訳・要約・再構成・加筆によって変更しています（Nextscape Inc.）。原文のままのファイルはありません。該当するファイルの末尾にも、変更した旨を 1 行で書いています（ライセンスの条件なので、消さないでください）。元の作者が、このプラグインを推奨したり保証したりしているわけではありません。
 
-> This plugin is released under the [MIT License](LICENSE). The files listed below contain material adapted from the following three works, each licensed under the Apache License, Version 2.0 (full text at the end of this file). **Changes:** Nextscape Inc. translated the material into Japanese, and summarized, restructured, and extended it. No file is a verbatim copy. The original authors do not endorse this plugin.
+> This plugin is released under the [MIT License](LICENSE). The files listed below contain material adapted from the following three works, each licensed under the Apache License, Version 2.0 (full text at the end of this file). **Changes:** Nextscape Inc. translated the material into Japanese, and summarized, restructured, and extended it. No file is a verbatim copy, and each listed file ends with a one-line notice of the change. The original authors do not endorse this plugin.
 
 表の左側のファイルは、`skills/ui-design-grounding/reference/` にあります。
 

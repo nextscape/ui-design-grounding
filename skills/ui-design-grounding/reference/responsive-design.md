@@ -306,3 +306,5 @@ DevTools のデバイスエミュレーションは便利だが、以下は実�
 - **100vh の使用（モバイル）** — アドレスバーが出ている間は、下の端が隠れる。改善：`100dvh`（dynamic viewport height）にする。アドレスバーの伸び縮みで中身を動かしたくないときは `100svh` にする
 - **セーフエリア未考慮**（固定ボトムバーがノッチ/ホームインジケーターと重なる）— 改善：`env(safe-area-inset-bottom)` 等を適用する
 - **画像の未最適化**（全デバイス同一の高解像度）— 改善：`srcset` + `sizes` で配信し、`loading="lazy"` で遅延読み込みする
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

@@ -360,3 +360,5 @@ h1 { font-size: 2rem; }
 ### font-display 未指定
 - **問題**：カスタムフォント読み込み中にテキストが表示されない（FOIT）
 - **改善**：`font-display: swap` でフォールバックを即座に表示
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

@@ -132,3 +132,5 @@ CSS 変数の名前と形は `design-tokens.md`「CSS 変数への変換」に�
 トークン・コンポーネント抽出後、以下のコマンドスキルの実行を検討する:
 - `/init-design` — 抽出結果を DESIGN.md に反映（書式は `design-md-spec.md` に準拠）
 - `/audit-ui` — 抽出後の技術品質（トークン使用率等）を監査
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

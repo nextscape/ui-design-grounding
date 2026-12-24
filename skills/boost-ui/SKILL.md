@@ -134,3 +134,5 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 増幅後の品質確認として、以下のコマンドスキルの実行を検討する:
 - `/audit-ui` — 増幅がアクセシビリティやパフォーマンスに影響していないか確認
 - `/polish-ui` — 増幅後の細部を仕上げる
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

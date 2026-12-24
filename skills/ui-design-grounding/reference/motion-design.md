@@ -291,3 +291,5 @@ JS のアニメーション（Web Animations API やライブラリ）と View T
 - **CSSデフォルトの `ease` に依存** — `transition: all 0.3s ease` の使い回し。改善：用途別の指数関数カーブをカスタムプロパティで定義し使い分け、動かすプロパティは名前で書く
 - **`will-change` の乱用** — 改善：使用せずブラウザの最適化に任せ、測定で問題確認時のみ限定使用
 - **scroll イベントリスナーによるスクロールアニメーション** — 改善：Intersection Observer API を使用
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

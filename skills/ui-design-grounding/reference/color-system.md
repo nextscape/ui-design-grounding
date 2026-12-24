@@ -334,3 +334,5 @@ body { color: light-dark(oklch(25% 0 0), oklch(90% 0 0)); }
 ### アルファ透明度の多用
 - **問題**：ホバー状態やボーダーなど、あらゆる場所で透明度に頼る
 - **改善**：パレットを見直し、必要な色を明示的にトークンとして定義する
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

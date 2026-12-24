@@ -56,3 +56,5 @@
 - 回答を言い換えて確認せずに次へ進む（原則6違反）
 - 主要枝の合意チェックなしに DESIGN.md / 機能設計を生成・更新する（原則6違反）
 - 要件が明確な依頼に対して形式的に質問する（発動判定を通していない）
+
+<!-- 一部は、Designer Skills（© 2026 Julian Oczkowski、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

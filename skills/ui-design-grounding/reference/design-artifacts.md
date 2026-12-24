@@ -211,3 +211,5 @@ DESIGN.md を基準とする。この機能での逸脱・強調があれば差�
 - 画面横断で使う新しい規約・用語
 
 あれば「DESIGN.md へ昇格すべき決定」として列挙し、`/init-design` を提案する。**設計側から DESIGN.md を自動では書き換えない**（憲法の更新は人間の承認のもとで行う。`design-md-gate.md` の後段ゲートと同じ思想）。
+
+<!-- 一部は、Designer Skills（© 2026 Julian Oczkowski、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

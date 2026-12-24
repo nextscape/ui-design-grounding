@@ -288,3 +288,5 @@ UIレビューで検出すべきパターン。各々に定義・検出方法・
 - **Visual Noise Floor** — 例：主要ボタンと補助リンクが同強度。改善：強調レベルを分け、Primaryを絞る
 - **Inconsistent Pattern** — 例：同じ操作で異なる結果・表現が混在。改善：基本パターンを統一し例外は理由を明示
 - **Jargon Barrier** — 例：エラーに「404」「500」のみ表示。改善：ユーザーの言葉で状況と解決方法を説明
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

@@ -167,3 +167,5 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 - <未検証項目または制約。なければ「なし」>
 ```
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

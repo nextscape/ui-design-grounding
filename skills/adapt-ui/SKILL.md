@@ -124,3 +124,5 @@ DESIGN.md に、幅ごとの変形の決まり（「受注の表だけは横に�
 レスポンシブ適応後、以下のコマンドスキルの実行を検討する:
 - `/guard-ui` — デバイス固有のエッジケースを堅牢化
 - `/optimize-ui` — レスポンシブ画像・パフォーマンスを最適化
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

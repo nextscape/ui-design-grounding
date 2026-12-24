@@ -366,3 +366,5 @@ DESIGN.md は「このプロジェクトで守ることだけ・更新型」で�
 - **更新型（追記でなく上書き）**: スキルが書き戻す際は新セクションを足さず、既存値を上書き・統合する。
 - **トークン外出し**: 大規模化したら `tokens.css` / `tokens.json` に分離し、DESIGN.md は「Summary ＋散文＋参照（`` `@tokens.json` ``）」に保つ。
 - **スリム化は init-design が担う**: 重複・冗長が溜まったら `/init-design` が重複統合で整理する（情報量は減らさず冗長だけ削る）。
+
+<!-- 一部は、DESIGN.md の公式仕様（© 2026 Google LLC、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

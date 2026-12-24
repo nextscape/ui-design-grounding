@@ -119,3 +119,5 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 ワーディング改善後、以下のコマンドスキルの実行を検討する:
 - `/guard-ui` — 国際化（i18n）を見据えたエッジケース対応
 - `/score-ui` — 改善後のUXヒューリスティクス評価
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

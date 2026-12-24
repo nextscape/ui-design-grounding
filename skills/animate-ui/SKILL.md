@@ -119,3 +119,5 @@ motion-design.md の体系:
 アニメーション追加後、以下のコマンドスキルの実行を検討する:
 - `/optimize-ui` — アニメーションのパフォーマンス影響を確認
 - `/audit-ui` — アクセシビリティ（reduced-motion対応）を含む技術品質を監査
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->

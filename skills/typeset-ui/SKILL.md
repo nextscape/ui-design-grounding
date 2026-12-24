@@ -114,3 +114,5 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 タイポグラフィ修正後、以下のコマンドスキルの実行を検討する:
 - `/arrange-ui` — タイポグラフィ変更に伴う余白・レイアウトの再調整
 - `/audit-ui` — 変更後の技術品質を監査
+
+<!-- Impeccable（© 2025-2026 Paul Bakaus、Apache-2.0）を元に、Nextscape Inc. が変更したもの。詳細は THIRD_PARTY_NOTICES.md -->
