@@ -410,3 +410,5 @@ docs/
 ## ライセンス
 
 [MIT](LICENSE)
+
+一部のファイルは、第三者の著作物（Apache License 2.0）を元にしています。詳しくは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を見てください。
