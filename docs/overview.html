@@ -218,7 +218,7 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <svg class="dd-logo" role="img" aria-label="NEXTSCAPE"><use href="#dd-logo"/></svg>
     <p class="doc-sub">概要資料</p>
     <h1>ui-design-grounding の使い方と仕組み</h1>
-    <p class="doc-meta"><span><b>VERSION</b>1.8.0</span><span class="doc-date"><b>DATE</b>2026-12-24</span></p>
+    <p class="doc-meta"><span><b>VERSION</b>1.9.0</span><span class="doc-date"><b>DATE</b>2026-12-24</span></p>
   </header>
   <p class="lead">ui-design-grounding は、AI コーディングエージェントに UI/UX の判断軸を持たせるスキル集です。この資料は、初めて使う開発者に向けて、導入から日々の使い方までを先に示し、その後でスキルが基準を外さずに動く仕組みを概略で説明します。</p>
 
@@ -345,8 +345,8 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <p>ui-design-grounding は、ナレッジベース・コマンドスキル・DESIGN.md の 3 つが組み合わさって動きます。利用者が呼ぶのはコマンドスキルで、コマンドスキルが残りの 2 つを読んで判断し、結果を対象のプロジェクトへ書き出します。</p>
     <table><thead><tr><th>部品</th><th>置き場所</th><th>役割</th></tr></thead>
     <tbody>
-      <tr><td>ナレッジベース</td><td><code>skills/ui-design-grounding/</code>（<code>SKILL.md</code> と <code>reference/</code> の 24 件）</td><td>UI/UX の原則と、スキルに共通の手順を持つ。利用者は直接呼ばない</td></tr>
-      <tr><td>コマンドスキル</td><td><code>skills/&lt;スキル名&gt;/SKILL.md</code>（24 件）</td><td>利用者が呼ぶスラッシュコマンド。手順の最初に、必要なリファレンスを読み込む</td></tr>
+      <tr><td>ナレッジベース</td><td><code>skills/ui-design-grounding/</code>（<code>SKILL.md</code> と <code>reference/</code> の 25 件）</td><td>UI/UX の原則と、スキルに共通の手順を持つ。利用者は直接呼ばない</td></tr>
+      <tr><td>コマンドスキル</td><td><code>skills/&lt;スキル名&gt;/SKILL.md</code>（24 件）</td><td>利用者が呼ぶスラッシュコマンド。手順の最初に、必要なリファレンスを読む</td></tr>
       <tr><td>DESIGN.md</td><td>対象プロジェクトのルート</td><td>プロジェクトに固有の視覚の基準。WCAG の AA を満たす範囲で、リファレンスより優先される</td></tr>
       <tr><td><code>.design/</code></td><td>対象プロジェクトのルート</td><td>スキルが作る設計・実装計画・評価レポートの置き場所（8 章）</td></tr>
     </tbody></table>
@@ -380,7 +380,7 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
           <text x="584" y="284" fill="var(--text-muted)">変更</text>
           <text x="584" y="394" fill="var(--text-muted)">保存</text>
         </g>
-        <foreignObject x="640" y="30" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">ナレッジベース</b>UI/UX の原則と共通の手順（リファレンス 24 件）</div></foreignObject>
+        <foreignObject x="640" y="30" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">ナレッジベース</b>UI/UX の原則と共通の手順（リファレンス 25 件）</div></foreignObject>
         <foreignObject x="640" y="140" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">DESIGN.md</b>プロジェクトに固有の視覚の基準。リファレンスより優先</div></foreignObject>
         <foreignObject x="640" y="250" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">対象プロジェクトのコード・UI</b>承認を得てから変更し、変更した後に画面で確かめる</div></foreignObject>
         <foreignObject x="640" y="360" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">.design/</b>設計・実装計画・評価レポートを残す</div></foreignObject>
@@ -388,7 +388,8 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
       <figcaption><b class="fig-no">FIG. 01</b>コマンドスキルを中心にした部品の関係</figcaption>
     </figure>
     <h3>リファレンスの中身</h3>
-    <p>24 件のリファレンスは、次の 6 つの領域に分かれます。各リファレンスの 1 行の説明は <code>skills/ui-design-grounding/SKILL.md</code> にあります。</p>
+    <p>25 件のリファレンスは、次の 6 つの領域に分かれます。各リファレンスの 1 行の説明は <code>skills/ui-design-grounding/SKILL.md</code> にあります。</p>
+    <p>スキルは、リファレンスを必要な分だけ読みます。毎回くわしく使うものは全文を、ほかの観点のものは冒頭の「要点」だけを先に読みます。直し方や値を決めるときに、要点が指す節を読みます。画面を調べる関数（<code>ui-checks.md</code>）は、本文を読まずに、ファイルのままページへ仕込みます。</p>
     <table><thead><tr><th>領域</th><th>リファレンス</th></tr></thead>
     <tbody>
       <tr><td>ユーザビリティと認知</td><td><code>usability.md</code>・<code>cognitive.md</code>・<code>information-arch.md</code>・<code>legibility.md</code></td></tr>
@@ -396,7 +397,7 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
       <tr><td>操作と品質</td><td><code>interaction.md</code>・<code>accessibility.md</code>・<code>responsive-design.md</code>・<code>wording.md</code>・<code>japanese.md</code>・<code>anti-patterns.md</code></td></tr>
       <tr><td>デザインシステム</td><td><code>design-system.md</code>・<code>design-tokens.md</code>・<code>design-md-spec.md</code></td></tr>
       <tr><td>進め方</td><td><code>design-md-gate.md</code>・<code>change-gate.md</code>・<code>interview.md</code>・<code>design-artifacts.md</code>・<code>implementation.md</code></td></tr>
-      <tr><td>観察と出力</td><td><code>playwright.md</code>・<code>ui-report.md</code></td></tr>
+      <tr><td>観察と出力</td><td><code>playwright.md</code>・<code>ui-checks.md</code>・<code>ui-report.md</code></td></tr>
     </tbody></table>
   </section>
 
@@ -407,7 +408,7 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <table><thead><tr><th>スキル</th><th>役割</th></tr></thead>
     <tbody>
       <tr><td><code>/init-design</code></td><td>DESIGN.md を作り、更新する</td></tr>
-      <tr><td><code>/design-ui</code></td><td>要件をインタビューで明確にし、UI の構造・画面遷移・状態を機能設計として残す</td></tr>
+      <tr><td><code>/design-ui</code></td><td>要件をインタビューで明確にし、画面の構造の案を比べて選び、画面遷移や状態と合わせて機能設計として残す</td></tr>
       <tr><td><code>/implement-ui</code></td><td>DESIGN.md と既存の実装に沿って UI を実装する</td></tr>
       <tr><td><code>/refine-ui</code></td><td>「読みにくい」「うるさい」などの曖昧な訴えを観点ごとに診断して直す</td></tr>
       <tr><td><code>/audit-ui</code></td><td>技術品質を 5 つの次元で監査する</td></tr>
@@ -586,7 +587,10 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
 
   <section data-block="outputs" id="outputs">
     <h2>成果物の置き場所</h2>
-    <p>スキルが作るファイルは、DESIGN.md を除いて、対象プロジェクトの <code>.design/</code> にまとまります。DESIGN.md だけはルートに置きます。エージェントがルートの DESIGN.md を自動で読むことが、基準を共有する仕組みの要だからです。</p>
+    <p>スキルが作るファイルは、DESIGN.md を除いて、対象プロジェクトの <code>.design/</code> にまとまります。DESIGN.md だけはルートに置きます。各スキルが作業の前に読む基準で、人も見つけやすい場所に置くためです。</p>
+    <div class="notes">
+      <p><span class="k">補足</span><span>DESIGN.md は、ルートに置いただけでは自動で読まれません。スキルを使わない作業でも基準にするには、エージェントが自動で読むファイル（Claude Code は <code>CLAUDE.md</code>、Codex は <code>AGENTS.md</code>）に、UI を直す前に DESIGN.md を読むよう一文を足します。<code>/init-design</code> が、DESIGN.md を作った後にこの追記を提案します。</span></p>
+    </div>
     <pre style="background:var(--zone-1);padding:12px 16px;font-size:13px;overflow-x:auto;margin:8px 0">project-root/
 ├── DESIGN.md
 └── .design/
@@ -598,8 +602,8 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <table style="--c3:'作るスキル: '"><thead><tr><th>パス</th><th>中身</th><th>作るスキル</th></tr></thead>
     <tbody>
       <tr><td><code>DESIGN.md</code></td><td>視覚の基準（デザイントークンと設計指針）</td><td><code>init-design</code>・<code>scan-ui</code>・<code>recolor-ui</code>・<code>extract-ui</code></td></tr>
-      <tr><td><code>.design/specs/</code></td><td>設計（機能設計と改善設計）。<code>/implement-ui</code> が読み込むので、コミットしておく</td><td><code>design-ui</code>・大規模の変更を扱うスキル</td></tr>
-      <tr><td><code>.design/plans/</code></td><td>大規模の変更の実装計画</td><td>大規模の変更を扱うスキル</td></tr>
+      <tr><td><code>.design/specs/</code></td><td>設計（機能設計と改善設計）。承認済みかどうかを示す「状態」が付く。<code>/implement-ui</code> が読み込むので、コミットしておく</td><td><code>design-ui</code>・大規模の変更を扱うスキル</td></tr>
+      <tr><td><code>.design/plans/</code></td><td>大規模の変更の実装計画。「状態」を見て、別の会話でも続きから始められる</td><td>大規模の変更を扱うスキル</td></tr>
       <tr><td><code>.design/reports/</code></td><td>評価レポートと、同じ名前のフォルダに入れたスクリーンショット</td><td><code>audit-ui</code>・<code>score-ui</code>・<code>legibility-ui</code></td></tr>
       <tr><td><code>.design/preview.html</code></td><td>DESIGN.md の見本帳</td><td><code>preview-ui</code></td></tr>
     </tbody></table>
@@ -611,7 +615,8 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
       <tr><td><code>/score-ui</code></td><td>ニールセンの 10 のヒューリスティクス（各 4 点、計 40 点）とペルソナテスト</td><td>評価帯・合計スコア・主要な UX リスク・次にやること</td></tr>
       <tr><td><code>/legibility-ui</code></td><td>画面の位置づけ・見た目と機能の不一致・導線の連続性など 9 つのレンズ</td><td>総合判定・最も誤解されやすい画面と操作・次にやること</td></tr>
     </tbody></table>
-    <p>問題の一覧では、問題ごとに根拠・影響・推奨の対応（直すのに使うスキル）・スクリーンショットへのリンクを書きます。スクリーンショットへのリンクにより、レビューの後でも、何を見て何を根拠に判断したかを追えます。</p>
+    <p>結論の次に、番号の付いた指摘一覧の表が入ります。担当のスキルは、始める前に同じ画面の新しいレポートの表を見て、自分あての指摘を引き継ぎ、直したら表の「状態」を書き換えます。評価と修正を別の会話で行っても、残っている指摘が分かります。</p>
+    <p>詳細の節では、問題ごとに根拠・影響・推奨の対応（直すのに使うスキル）・スクリーンショットへのリンクを書きます。スクリーンショットへのリンクにより、レビューの後でも、何を見て何を根拠に判断したかを追えます。</p>
   </section>
 
   <footer class="doc-footer foot"><span><b>概要資料</b>ui-design-grounding の使い方と仕組み</span><svg class="dd-logo" role="img" aria-label="NEXTSCAPE"><use href="#dd-logo"/></svg><span>2026-12-24</span></footer>

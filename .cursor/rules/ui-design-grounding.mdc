@@ -13,4 +13,4 @@ Cursor の Remote Rule はこの `.mdc` だけを同期する。詳細な `SKILL
 - 共通ナレッジは `skills/ui-design-grounding/SKILL.md` と `skills/ui-design-grounding/reference/` にある。
 - UI 実装では `skills/implement-ui/SKILL.md`、技術監査では `skills/audit-ui/SKILL.md`、UX 採点では `skills/score-ui/SKILL.md` を優先する。
 - 対象プロジェクトに DESIGN.md がある場合は作業前に読む。ない場合は `skills/init-design/SKILL.md` の手順で作成を検討する。
-- 各 `SKILL.md` の MANDATORY PREPARATION に列挙された参照ファイルを、作業前に読む。
+- 各 `SKILL.md` の MANDATORY PREPARATION に列挙された参照ファイルを、作業前に読む。1 つ目の一覧は全文を、2 つ目の一覧は先頭の 40 行（「要点」）だけを読む。

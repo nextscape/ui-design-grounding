@@ -13,15 +13,20 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 - `ui-design-grounding/reference/design-system.md`
 - `ui-design-grounding/reference/design-tokens.md`
+- `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
 - `ui-design-grounding/reference/implementation.md`
 - `ui-design-grounding/reference/color-system.md`
 - `ui-design-grounding/reference/spatial-layout.md`
 - `ui-design-grounding/reference/design-md-spec.md`
-- `ui-design-grounding/reference/change-gate.md`
 
 ## 手順
 
 手順1〜5は分析と提案で、ファイルは変更しない。
+
+始める前に、`change-gate.md`「レポートの引き継ぎ」「途中の計画を続ける」に従い、過去の評価レポートにある自分あての指摘を診断の候補に加え、途中で止まった計画が無いかも確かめる。
 
 ### 1. パターンの特定
 
@@ -49,7 +54,7 @@ CSS 変数の名前と形は `design-tokens.md`「CSS 変数への変換」に�
 
 **抽出対象**（役割語彙は Material 3 系 = `design-tokens.md` 所有）:
 - 色: primary / on-primary, surface / surface-container, on-surface / on-surface-variant, outline, error / on-error（success/warning/info/focus は最小拡張）。ダークモードがあれば、役割ごとに明暗の両方の値を取る
-  - sRGB に収まらない値（`color-system.md`「色域（sRGB に収める）」）を見つけても、見た目を変えないために値はそのまま抽出し、指摘として挙げる
+  - sRGB に収まらない値を見つけても、見た目を変えないために値はそのまま抽出し、指摘として挙げる（収まるかの調べ方は `color-system.md`「色域（sRGB に収める）」を読む）
 - 余白: 4px 基準の `spacing.*` スケール
 - 角丸: rounded.sm, rounded.md, rounded.lg
 - タイポグラフィ: typography レベル（fontFamily, fontSize, fontWeight, lineHeight）
@@ -70,47 +75,29 @@ CSS 変数の名前と形は `design-tokens.md`「CSS 変数への変換」に�
 
 ### 5.5 変更承認ゲート
 
-抽出結果と移行計画は提案として提示する。コードのコンポーネント化・トークン置換・DESIGN.md への反映に着手する場合は、`change-gate.md` に従って改善提案として承認を得てから行う（トークン抽出で DESIGN.md のトークンだけを変える場合は小規模）。以降は承認された項目だけを実施する。コードを変えるときは、着手する直前に、手順6 の関数で変更前を記録する（変えた後では取れない）。DESIGN.md を書き換えたら、`design-md-spec.md`「検証（lint）」を通す。
+抽出結果と移行計画は提案として提示する。コードのコンポーネント化・トークン置換・DESIGN.md への反映に着手する場合は、次のゲートを通す。
 
-第1層（`refine-ui` / `implement-ui`）から承認済みの実装計画を受け取っている場合は、このゲートを省略し、計画のうち自分に割り当てられたタスクの範囲だけを実施する。範囲外の変更が必要になったら手を止め、差分を提案する。
+`change-gate.md` に従い、ここまでの診断を改善提案としてユーザーに示し、承認を得てから次の手順に進む（小規模は会話内の実装計画、大規模は設計と実装計画の保存も要る）。以降は、承認された項目だけを行う。第1層から承認済みの実装計画を受け取っているときは、このゲートを省略し、割り当てられた範囲だけを行う。範囲の外の変更が必要になったら、手を止めて差分を提案する。
+
+- トークン抽出で DESIGN.md のトークンだけを変える場合は、小規模とする
+- コンポーネントの分け方を決めるときは、`implementation.md`「コンポーネント粒度の考え方」「責務分離の原則」を読む
+- コードを変えるときは、着手する直前に、手順6 の `uiSame()` で変更前を記録する（変えた後では取れない）
+- DESIGN.md を書き換えるときは、先に `design-md-spec.md`「YAML front matter」「本文 — サマリ層（任意・推奨）＋ 10セクション」を読む。書き換えたら、同じファイルの「検証（lint）」を通す
 
 ### 6. 検証
 
 `change-gate.md` の**検証**に従い、変更の前と後を同じ条件で比べて報告する。このスキルで特に見るもの:
 
-- **見た目の差**: 下の関数で、対象の範囲にある要素の位置・大きさと、色・背景・文字・余白・枠・角丸・影・フォーカスの枠・下線・アイコンの色・動き（時間とイージング）などの計算値を、変更前と比べる。`count` が 0 なら合格。色を `oklch()` に書き換えたときの、RGB の各値（0〜255）で 1 以下の差は、丸めとみなす（L（%）と H を小数 2 桁、C を小数 4 桁まで書けば、これに収まる）
-- **状態違い**: hover（`browser_hover`）・focus（`browser_press_key` の Tab）・disabled・エラーなど、対象の部品が持つ状態を 1 つずつ出し、同じ関数で比べる。どの状態でも `count` が 0 なら合格
+- **見た目の差**: `uiSame()` で、対象の範囲にある要素の位置・大きさと、色・背景・文字・余白・枠・角丸・影・フォーカスの枠・下線・アイコンの色・動き（時間とイージング）などの計算値を、変更前と比べる。`count` が 0 なら合格。色を `oklch()` に書き換えたときの、RGB の各値（0〜255）で 1 以下の差は、丸めとみなす（L（%）と H を小数 2 桁、C を小数 4 桁まで書けば、これに収まる）
+- **状態違い**: hover（`browser_hover`）・focus（`browser_press_key` の Tab）・disabled・エラーなど、対象の部品が持つ状態を 1 つずつ出し、`uiSame()` で比べる。どの状態でも `count` が 0 なら合格
 - **要素を対応付けられないとき**: 「要素の並びが違う」と返ったら、同じ状態・同じ幅の画像を変更前と並べて見る。位置・大きさ・色・文字の違いが無ければ合格
 
-```js
-(when = '開いた直後') => {
-  const ROOT = 'main';   // 対象の範囲（CSS セレクタ）
-  const PROPS = 'color backgroundColor backgroundImage fontFamily fontSize fontWeight lineHeight letterSpacing padding margin gap borderWidth borderStyle borderColor borderRadius boxShadow outline outlineOffset textDecoration fill stroke transform rotate visibility opacity transition animation'.split(' ');
-  for (const a of document.getAnimations()) try { a.finish(); } catch { a.currentTime = 0; }   // 動きの途中の値を読まない（終わらない動きは、始めの位置にそろえる）
-  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const rgba = c => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return `rgba(${ctx.getImageData(0, 0, 1, 1).data})`; };   // hex と oklch() を同じ書き方にそろえる
-  const els = [...document.querySelectorAll(`${ROOT}, ${ROOT} *`)], range = document.createRange();
-  if (!els.length) return `ROOT（${ROOT}）に当たる要素が無い`;
-  const now = els.map(el => {
-    range.selectNodeContents(el);
-    const r = el.getBoundingClientRect(), t = range.getBoundingClientRect(), s = getComputedStyle(el);   // t は中身（文字）の箱
-    return [el.localName, ...PROPS.map(p => s[p].replace(/(rgba?|color|okl..|l..)\([^()]*\)/g, rgba)), [r.x + scrollX, r.y + scrollY, r.width, r.height, t.x - r.x, t.y - r.y].map(Math.round).join(' ')];
-  });
-  const key = `before: ${location.href} ${when}`, before = JSON.parse(sessionStorage.getItem(key)), tags = list => list.map(e => e[0]).join();
-  if (!before) { sessionStorage.setItem(key, JSON.stringify(now)); return `変更前を記録した（${now.length} 個）`; }
-  if (tags(before) !== tags(now)) return `要素の並びが違う（${before.length} 個 → ${now.length} 個）`;
-  const diff = [...PROPS, '位置と大きさ'].flatMap((p, k) => els.flatMap((el, i) => now[i][k + 1] === before[i][k + 1] ? []
-    : `${el.localName}「${el.textContent.trim().slice(0, 10)}」 ${p}: ${before[i][k + 1]} → ${now[i][k + 1]}`));
-  return { count: diff.length, diff: diff.slice(0, 30) };
-}
-```
+`uiSame()` の使い方（仕込み方は `ui-checks.md`「使い方」）:
 
-使い方:
+1. コードを変える前に、`() => uiSame('開いた直後', 'main')` を流す。1 つ目は状態の名前、2 つ目は対象の範囲（CSS セレクタ。省くと `main`）。続けて状態を出し、`() => uiSame('hover', 'main')` のように名前を変えて流す。同じ URL・範囲・名前の組で初めて流したときは、変更前として記録する。
+2. コードを変えたら、同じタブで同じ URL を開き直し、同じ幅・同じ順で流す。2 回目からは、記録との差を返す。幅を変えて比べるなら、`() => uiSame('320px', 'main')` のように名前も分ける。
 
-1. コードを変える前に、`browser_evaluate` で `() => (window.uiSame = 〈上の関数〉)()` を流す。続けて状態を出し、`() => uiSame('hover')` のように名前を付けて流す。その URL と名前の組で初めて流したときは、変更前として記録する。
-2. コードを変えたら、同じタブで同じ URL を開き直し、同じ幅・同じ順で流す。2 回目からは、記録との差を返す。幅を変えて比べるなら、`uiSame('320px')` のように名前も分ける。
-
-`ROOT` は対象の範囲に合わせる。包む要素が増減する予定なら、`main button` のように部品だけを指すと比べられる。時刻や広告など、開くたびに変わるものは含めない。`QuotaExceededError` が出たら（記録が多すぎる）、範囲を狭めて取り直す。疑似要素は比べないので、`::before` などで描いた部分は画像で見る。
+2 つ目の範囲は、変更前と変更後で同じものを渡す。包む要素が増減する予定なら、`main button` のように部品だけを指すと比べられる。時刻や広告など、開くたびに変わるものは含めない。`QuotaExceededError` が出たら（記録が多すぎる）、範囲を狭めて取り直す。疑似要素は比べないので、`::before` などで描いた部分は画像で見る。
 
 ## 出力フォーマット
 

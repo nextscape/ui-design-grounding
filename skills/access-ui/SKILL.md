@@ -12,10 +12,13 @@ argument-hint: "[対象 (画面、コンポーネント、機能...)]"
 ui-design-grounding スキルを呼び出し、以下のリファレンスを読み込む:
 
 - `ui-design-grounding/reference/accessibility.md`
-- `ui-design-grounding/reference/interaction.md`
 - `ui-design-grounding/reference/playwright.md`
 - `ui-design-grounding/reference/design-md-gate.md`
 - `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
+- `ui-design-grounding/reference/interaction.md`
 
 ## 手順
 
@@ -29,7 +32,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 - **目標の水準**: 既定は WCAG 2.2 の AA。JIS X 8341-3 などの指定があれば、求められている版を確かめる（`accessibility.md`「達成基準の早見表」）。指定の有無が分からなければ既定で進め、その前提を結果に書く
 - **導線**: 利用者がその画面で終えたい作業を 1 つ選び、始まりの画面と終わりの状態を決める。注文の確定や送信など、外部に影響する操作はその直前までとする（`playwright.md`「状態のトリガと観察」）。対象が部品 1 つなら、その部品を使い終えるまでとする
-- **引き継ぐ指摘**: `audit-ui` のレポート（`.design/reports/`）があれば読み、アクセシビリティの指摘を手順3 の一覧に加える。今も残っているかは手順2 で確かめる
+- **引き継ぐ指摘**: `change-gate.md`「レポートの引き継ぎ」に従い、過去の評価レポートに自分あての指摘があれば、診断の候補として手順3 の一覧に加える。今も残っているかは手順2 で確かめる。途中で止まった計画が無いかも見る（同「途中の計画を続ける」）
 
 ### 2. 検出（ここでは直さない）
 
@@ -37,57 +40,28 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 **① 一括監査スイープ**（`playwright.md`）: `unlabeled`・`placeholderOnly`・`imgNoAlt`・`smallTargets`・`contrast`・`page` を見る。
 
-**② フォーカスの可視性の関数**（`playwright.md`「フォーカス可視性」）: `invisible`・`obscured` を見る。
+**② フォーカスの可視性の関数**（`playwright.md`「フォーカス可視性（当てる前と後の差で判定）」）: `invisible`・`obscured` を見る。
 
 **③ キーボードだけの操作**: `Tab`・`Shift+Tab`・`Enter`・`Space`・`Escape`・矢印キーだけで、導線を始めから終わりまで通す。
 
-- 始める前にページを開き直し、下の関数を流す（画面が変わったら流し直す）。押せる形（`cursor: pointer` か `onclick`）なのに、Tab で届かない要素と、役割の無い要素を返す（どちらも ①・② では分からない）。⑦ で使う `moving` と `noAutocomplete` も返す
+- 始める前にページを開き直し、`() => uiKeys()` を流す（画面が変わったら流し直す）。押せる形（`cursor: pointer` か `onclick`）なのに、Tab で届かない要素と、役割の無い要素を返す（どちらも ①・② では分からない）。⑦ で使う `moving` と `noAutocomplete` も返す
 - 進みながら、届かない操作・動かない操作・抜け出せない所が無いか、順序が見た目の並びや操作の流れと合うか、開いた部品が `Escape` で閉じてフォーカスが元に戻るかを見る
 - `browser_press_key` の返事には、フォーカスの当たった要素が出ない。`Tab` を続けて押したら `() => tabLog` で、当たった順と位置をまとめて読む
-
-```js
-() => {
-  const NATIVE = 'a[href], button, input, select, textarea, summary', DONE = NATIVE + ', label, [contenteditable], [role][tabindex]', found = {};
-  const shown = el => el.checkVisibility({ visibilityProperty: true });
-  const hand = el => getComputedStyle(el).cursor === 'pointer', text = el => (el.labels?.[0]?.innerText || el.ariaLabel || el.innerText || '').trim().slice(0, 16);
-  for (const el of document.querySelectorAll('body *')) {
-    const native = el.matches(NATIVE), press = hand(el) && !hand(el.parentElement) || el.onclick && el.parentElement !== document.body;   // React の根（body の直下）は除く
-    const lost = el.control && !el.control.disabled && !shown(el.control) && el.tabIndex < 0 && !el.querySelector('[tabindex="0"]');   // 隠した input の label（スイッチ・ファイル選択）
-    if (!lost && (native ? el.tabIndex >= 0 || el.role : !press || el.closest(DONE))) continue;
-    if (el.closest('[inert]') || !shown(el)) continue;
-    const near = el.closest('[id], [class]') || el, at = [near.localName, near.id && '#' + near.id, ...near.classList].filter(Boolean).join(' ') + (near === el ? '' : ' > ' + el.localName);
-    const why = [el.hasAttribute('tabindex') && el.tabIndex >= 0 ? '' : 'Tab で届かない', native || lost || el.role ? '' : '役割が無い'].filter(Boolean).join('・');
-    const row = found[why + at] ??= { why, at, role: el.role, inside: [...el.querySelectorAll(NATIVE)].filter(shown).length, n: 0, texts: [] };
-    if (row.n++ < 5) row.texts.push(text(el));
-  }
-  // これ以降にフォーカスが当たった要素を、文字と位置（x, y）で記録する
-  if (!window.tabLog) document.addEventListener('focusin', ({ target: t }) => { const r = t.getBoundingClientRect(); tabLog.push(`${t.localName} ${text(t)} (${Math.round(r.x + scrollX)}, ${Math.round(r.y + scrollY)})`); });
-  window.tabLog = [];
-  return {
-    count: Object.keys(found).length, rows: Object.values(found).slice(0, 40),
-    moving: document.getAnimations().filter(a => a.effect.getComputedTiming().activeDuration > 5000).map(a => a.effect.target.outerHTML.slice(0, 60)),
-    noAutocomplete: [...document.querySelectorAll('input, select, textarea')].filter(e => /^(on|off)?$/.test(e.autocomplete) && !/hidden|checkbox|radio|submit|reset|button|range|file|color|image/.test(e.type)).map(e => e.name || e.id || e.placeholder),
-  };
-}
-```
-
 - `rows` は候補。`inside`（中にあるリンクやボタンの数）が 1 以上なら、それで同じことができるかを、`role` が `option` や `menuitem` なら矢印キーで選べるかを、先に確かめる。できなければ、「Tab で届かない」は 2.1.1、「役割が無い」は 4.1.2 の指摘にする
-- 関数は、`addEventListener` で付けた処理をポインタの形でしか見分けられず、shadow DOM と iframe の中は調べない。押せそうに見えるのに `rows` に無いものは、画像とコードで確かめる
+- `uiKeys()` は、`addEventListener` で付けた処理をポインタの形でしか見分けられず、shadow DOM と iframe の中は調べない。押せそうに見えるのに `rows` に無いものは、画像とコードで確かめる
 
 **④ 構造と名前**: `browser_snapshot` で、見出しの階層・ランドマーク（`banner`・`navigation`・`main`）・役割・名前・状態を読む。
 
 - `[expanded]`・`[selected]`・`[checked]`・`[pressed]` は当てはまるときだけ付くので、操作の前と後を比べる
 - `button "Submit": 送信する` のように、名前と見えている文字が並んで出たら（リンクでは、下の `text:` の行に出る）、2 つの言葉が合うかを見る（2.5.3）
+- 太さ・大きさ・位置だけで示した状態（開いた行、今いる場所など）が、文字か属性でも分かるかを見る（1.3.1）
+- 違反ではないが、直すと読み上げで分かりやすくなるもの（P3）: 名前に `content` で付けた記号（並べ替えの「↕」など）が混ざっている。表で、行を言い表すセル（番号や名前）が `rowheader` でない。計算の結果（`output`）に、何の値かの名前が無い
 
 **⑤ エラーと更新**: 入力エラー・保存・追加・削除を実際に起こす（起こし方と、実行してはいけない操作は `playwright.md`「状態のトリガと観察」）。
 
-- **通知**: 起こす前に下の記録を流し、操作の後に `() => liveLog` で読む（すぐ消えるトーストも残る）。先頭の行が、起こす前の入れ物。後の行で、その中に文字が入っていればよい。文字がどこにも出なければ 4.1.3 の指摘にする（送信のエラーで、エラーの欄へフォーカスが移るものは除く）。入れ物ごと後から増えていれば、読み上げられないことがあるので、これも指摘にする。モーダルの中の更新なら、入れ物もその中に要る
+- **通知**: 起こす前に `() => uiLive()` を流し、操作の後に `() => liveLog` で読む（すぐ消えるトーストも残る）。先頭の行が、起こす前の入れ物。後の行で、その中に文字が入っていればよい。文字がどこにも出なければ 4.1.3 の指摘にする（送信のエラーで、エラーの欄へフォーカスが移るものは除く）。入れ物ごと後から増えるか、`（非表示）` の印が消えるのと同時に文字が出ていれば、読み上げられないことがあるので、これも指摘にする。モーダルの中の更新なら、入れ物もその中に要る
 - **関連付け**: エラーの欄の `aria-invalid` と、`aria-describedby` が指すエラーの文を、`browser_evaluate` で読む（`aria-describedby` と `aria-live` は `browser_snapshot` に出ない）
 - **フォーカス**: 押した要素が消えた後と、送信がエラーになった後に、`document.activeElement` がどこかを見る
-
-```js
-() => { window.liveLog = []; setInterval(() => { const now = [...document.querySelectorAll('[role=status], [role=alert], [role=log], [aria-live], output')].map(e => (e.role || e.ariaLive || e.localName) + ': ' + e.innerText.trim()).join(' / '); if (now !== liveLog.at(-1)) liveLog.push(now); }, 100); }
-```
 
 **⑥ 拡大と表示の設定**: 1 つずつ変え、画像で、切れ・重なり・見えなくなった印が無いかを見る。終わったら元に戻す。
 
@@ -101,7 +75,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - **ホバーで出る内容**（コードの `:hover`・`mouseenter`）: `browser_hover` で出す。Tab でも出るか、`Escape` で消えるか、出た内容へポインタを移しても残るか（2.1.1・1.4.13）。元の要素との間に隙間が無いかは、CSS で確かめる（隙間があると移す途中で消えるが、`browser_hover` は飛び越えるので、残って見える）
 - **自動で動くもの**（③ の `moving`、コードの `setInterval`・`autoplay`）: ほかの内容と並んで 5 秒を超えて動くなら、画面に止めるボタンがあるか。`reducedMotion` で止まるだけでは足りない（2.2.2）
 - **入力の支援**: ③ の `noAutocomplete` に、利用者本人の情報の欄が無いか（1.3.5）。パスワードと確認コードを貼り付けられるか（3.3.8）。前に入れた内容を、もう一度入れさせないか（3.3.7）
-- **色と言葉**: 色だけで見分けさせていないか（1.4.1）。枠線とアイコンが、隣の色と 3:1 以上あるか（1.4.11。比は `color-system.md`「コントラスト比と OKLCH への変換」の関数で出す）。「こちら」だけのリンクが無いか（2.4.4）。エラーの文に、項目と直し方があるか（3.3.1・3.3.3）
+- **色と言葉**: 色だけで見分けさせていないか（1.4.1）。枠線とアイコンが、隣の色と 3:1 以上あるか（1.4.11。比は `() => uiColor([['#fff', '#767676']])` のように 2 つの色を渡して出す。色の渡し方は `color-system.md`「コントラスト比と OKLCH への変換」）。「こちら」だけのリンクが無いか（2.4.4）。エラーの文に、項目と直し方があるか（3.3.1・3.3.3）
 
 ### 3. 一覧にする
 
@@ -111,28 +85,26 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 | 2 | 商品の説明の文字が 3.2:1 | 商品画面 `.desc` | 1.4.3（AA） | P1 | 4.5:1 以上の色にする | `/recolor-ui` |
 
 - **達成基準**は `accessibility.md`「達成基準の早見表」で引く。同じ原因のものは 1 行にまとめ、件数を書く
-- **重篤度**は `usability.md` の P0〜P3 に合わせる。主要な導線を完了できない = P0、A / AA の違反 = P1。AAA や推奨は、使いにくいが別の方法で済む = P2、使うのに支障が無い = P3
-- **担当**は、原因が色の値なら `/recolor-ui`、動きなら `/animate-ui`、文言の中身なら `/clarify-ui`、文字の大きさの体系なら `/typeset-ui`、画面幅による崩れなら `/adapt-ui`、エラー・空・読み込み中の表示そのものが無いなら `/guard-ui`。それ以外は「自前」。手順4 で提案するのは「自前」の行だけにする
+- **重篤度**は `usability.md` の P0〜P3 に合わせる。主要な導線を完了できない = P0、A / AA の違反 = P1。違反と言い切れないもの（通知の入れ物が後から現れる、など）は P2。AAA や推奨は、使いにくいが別の方法で済む = P2、使うのに支障が無い = P3
+- **担当**は、原因が色の値なら `/recolor-ui`、動きなら `/animate-ui`、文言の中身なら `/clarify-ui`、文字の大きさの体系なら `/typeset-ui`、画面幅による崩れなら `/adapt-ui`、エラー・空・読み込み中の表示そのものが無いなら `/guard-ui`。それ以外は「自前」。手順4 で提案するのは「自前」の行だけにする。自分の直しで要るようになった並べ直し（対象を大きくしたら 1 行に収まらない、など）は、提案に含めて自前で行う
 - 1 つの症状で担当が分かれるときは、行を分ける。止めるボタンは自前、動きの低減への対応は `/animate-ui`。エラーと欄の結び付けは自前、文の中身は `/clarify-ui`。320px ではみ出す表や図を横スクロールの枠に入れるのは自前、カード形式への変更は `/adapt-ui`
 
 ### 4. 変更承認ゲート
 
-`change-gate.md` に従い、ここまでの診断を改善提案（変更点・対象・規模判定）としてユーザーに提示し、承認を得てから次の手順に進む。規模が小なら実装計画を会話内で示して承認を得る。大なら設計（`.design/specs/`）と実装計画（`.design/plans/`）をそれぞれ保存して承認を得る。以降の手順は承認された項目だけを実施する。
-
-第1層（`refine-ui` / `implement-ui`）から承認済みの実装計画を受け取っている場合は、このゲートを省略し、計画のうち自分に割り当てられたタスクの範囲だけを実施する。範囲外の変更が必要になったら手を止め、差分を提案する。
+`change-gate.md` に従い、ここまでの診断を改善提案としてユーザーに示し、承認を得てから次の手順に進む（小規模は会話内の実装計画、大規模は設計と実装計画の保存も要る）。以降は、承認された項目だけを行う。第1層から承認済みの実装計画を受け取っているときは、このゲートを省略し、割り当てられた範囲だけを行う。範囲の外の変更が必要になったら、手を止めて差分を提案する。
 
 ### 5. 修正
 
 直し始める前に、`change-gate.md`「検証」の手順1 のうち、手順2 で取っていないもの（4 つの幅のスイープ・画像・コンソールのエラー）を残す。
 
-正しい HTML 要素に替える → 属性を足す → それでも足りないときだけ ARIA を使う、の順で考える。見た目は変えない（変えるときは提案に含める）。コードは `accessibility.md`・`interaction.md` の例に合わせる。
+正しい HTML 要素に替える → 属性を足す → それでも足りないときだけ ARIA を使う、の順で考える。見た目は変えない（変えるときは提案に含める）。コードは、`accessibility.md` の例と、`interaction.md` の該当する節の例に合わせる。
 
-- **名前とラベル**: 見えている文字を、そのまま名前にする。入力欄は `<label for>`、画像は `alt`、アイコンだけのボタンは `aria-label`
+- **名前とラベル**: 見えている文字を、そのまま名前にする。入力欄は `<label for>`、画像は `alt`、アイコンだけのボタンは `aria-label`、`output` は見出しの文字を指す `aria-labelledby`。`content` の記号は、`content: "↕"; content: "↕" / "";` と 2 つ続けて書くと、読み上げから外れる（1 つ目は、2 つ目の書き方に対応していないブラウザのため）
 - **構造**: 見出しのレベルは内容の階層で選び、大きさは CSS で保つ。`header`・`nav`・`main` と、先頭のスキップリンクを置く
 - **キーボード**: 押せる `div`・`span` は `button` か `a href` に替える。`button` の既定の見た目は `appearance: none; margin: 0; border: 0; padding: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: inherit` で打ち消し、元の余白と背景を当て直す。`button` は中身の幅に縮むので、幅いっぱいだった箱には `display: block; width: 100%` も足す。高さに余りがあると文字が縦の中央に寄るので、画像で確かめる。`all: unset` は、フォーカスの枠まで消すので使わない。中にリンクやボタンがある箱は `button` にせず、中のリンクかボタン 1 つで同じことができるようにする
 - **見た目を作り替えた入力**（スイッチ・ラジオのカード・ファイル選択）: `input` を `display: none`・`hidden`・`visibility: hidden` で隠さない。`opacity: 0` で重ねるか、1px の箱に切り取って隠し、枠は `:focus-visible` で見える部分に付ける
 - **フォーカス**: 枠は `interaction.md`「フォーカスリングの設計」に合わせる。順序は HTML の並びで直す。押した要素が消えるときは、移す先を決める（`accessibility.md`「フォーカス管理」）
-- **モーダルとメニュー**: モーダルは `<dialog>` の `showModal()` を使い、中の見出しを `aria-labelledby` で名前にする。タブ・メニュー・コンボボックスなどの役割とキー操作は、使っている UI ライブラリの部品か、WAI-ARIA Authoring Practices Guide の該当パターン（https://www.w3.org/WAI/ARIA/apg/patterns/）に合わせる。役割だけを付けて、キー操作を付けない状態にしない
+- **モーダルとメニュー**: モーダルは `<dialog>` の `showModal()` を使い（`interaction.md`「モーダルには `<dialog>` 要素を使用する」）、中の見出しを `aria-labelledby` で名前にする。タブ・メニュー・コンボボックスなどの役割とキー操作は、使っている UI ライブラリの部品か、WAI-ARIA Authoring Practices Guide の該当パターン（https://www.w3.org/WAI/ARIA/apg/patterns/）に合わせる。役割だけを付けて、キー操作を付けない状態にしない
 - **通知とエラー**: 通知の入れ物を最初から置く（`accessibility.md`「更新の通知」）。エラーは `aria-invalid` と `aria-describedby` で欄に結び付ける。送信で複数出たときの扱いは `interaction.md`「エラーの配置」に合わせる
 - **対象の大きさと拡大**: 見た目を保ったまま、余白か疑似要素で押せる範囲を広げる（`accessibility.md`「タッチターゲット」）。隣の対象と中心の間が 44px より狭いときは、疑似要素を使わず、間隔を空けるか、要素そのものを大きくする。広げた範囲は、`playwright.md` のスイープの表の下にある「測れないもの」の方法で調べる。文字の入る箱は `height` を `min-height` に替える
 - **動きと色の設定**: 自動で動き続けるものに、止めるボタンを付ける（`prefers-reduced-motion` への対応は `/animate-ui`）。影や背景色だけで描いた枠と選択中の印には、`forced-colors` でも残る透明な線を足す。押せるものには `border` を使い、太さの分だけ余白を減らす。`outline` は、フォーカスの枠を上書きして消すので、押せないものにだけ使う

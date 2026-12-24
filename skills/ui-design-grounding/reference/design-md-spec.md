@@ -1,19 +1,20 @@
 # DESIGN.md Spec Reference
 
-## このドキュメントの役割
+## 要点
 
-**DESIGN.md** のフォーマット仕様（出力契約）と設計思想を定義する単一情報源。
-
-DESIGN.md は「リポジトリの視覚的アイデンティティの憲法」であり、AI コーディングエージェント（Claude Code, Cursor, Copilot 等）がスキル呼び出しなしで自動参照できるデザインシステム文書。**google-labs-code/design.md** フォーマット（`version: alpha`）に準拠する。
-
-DESIGN.md を書くのは `/init-design` だけではない。`/scan-ui`（外部サイトから生成）・`/extract-ui`（抽出した値の反映）・`/recolor-ui`（配色の更新）も書くため、書式の定義を1箇所に集約する。
-
-**役割分担（重複させないための線引き）**:
-- 本リファレンス = DESIGN.md の**出力契約（front matter 構造・`{}` 参照構文・本文10セクション・検証（lint））**。語彙は再定義しない。
-- `design-tokens.md` = トークンの**理論**（primitive / semantic / component の仕組み・段階導入）かつ**正規の役割語彙（Material 3 系）の単一所有者**。トークンの名前の付け方と、CSS 変数への変換も定める。ツール非依存。
-- `design-system.md` = デザインシステムの**理論**（コンポーネント粒度・含める/含めない・運用）。ツール非依存。
-
-「どの名前を使うか（語彙）」は `design-tokens.md`、「どう書くか（書式）」は本リファレンスが担う。semantic キー（`primary` / `on-primary` / `surface` …）は design-tokens.md の役割語彙をそのまま使い、明暗で値が変わるときは `light` / `dark` のグループに入れる。
+- **DESIGN.md**: リポジトリの見た目の基準をまとめた文書（google-labs-code/design.md の形式）。front matter のトークンと本文の 2 層で、数字が食い違えば front matter に合わせる → 「二層構造」「設計思想（design.md の哲学）」
+- **front matter の分類**: `name`（必須）/ `colors`（`primary` は必須）/ `typography` / `rounded` / `spacing` / `motion` / `components`。決めていない分類は、`omitted` に理由つきで書く。ほかの最上位キーは、書き出しで消える → 「YAML front matter」
+- **値**: 寸法は `px` / `rem` / `em` で、0 も `0px`。`%`・`clamp()`・色の `color()` は使えない。時間は `ms` だけ（`0.2s` はエラー） → 「YAML front matter」
+- **参照**: `"{colors.blue-700}"` と引用符で囲む。`{colors.light}` のようなグループは指せない。実際の値は primitive にだけ書く → 「YAML front matter」
+- **明暗**: 値が変わる役割だけを、`colors.light` と `colors.dark` に同じ名前で置く。ほかの役割と primitive は `colors` の直下 → 「YAML front matter」
+- **`components`**: 書けるのは背景・文字の色、書体、角丸、`padding`（寸法 1 つ）、大きさだけ。枠線は本文に書く。hover は `button-primary-hover` のような別のキー → 「YAML front matter」
+- **ほかの持ち主**: 名前と CSS 変数は `design-tokens.md`、配色は `color-system.md`、動きの時間は `motion-design.md`、部品の粒度は `design-system.md` → 「YAML front matter」
+- **本文**: 任意の `## Summary`（20行以内）の後に、Overview / Colors / Typography / Layout / Elevation & Depth / Shapes / Motion & Micro-interaction / Voice & Content Strategy / Components / Do's and Don'ts。省いてよいが、順序は変えない → 「本文 — サマリ層（任意・推奨）＋ 10セクション」
+- **lint の合格**: エラー 0、`Design system defines …` の数が front matter と合う、残る警告は `orphaned-tokens` だけ。終了コード 0 だけでは合格としない → 「検証（lint）」
+- **lint で見つからない間違い**: YAML の構文エラーとキーの重複（トークンが 1 つも読まれない）、引用符の無い参照、使っていない役割の参照切れ、見出しの重複、`components` に無い組の比 → 「検証（lint）」
+- **分量**: 250行以内。書き戻すときは節を足さず、上書きする → 「肥大化を防ぐ運用」
+- **読ませ方**: ルートに置いただけでは自動で読まれない。指示ファイルに一文を足す → 「エージェントに読ませる方法」
+- ほかの節: 「出力例」
 
 ## 二層構造
 
@@ -23,6 +24,8 @@ DESIGN.md は次の2層で構成する:
 - **Markdown 本文** — デザインの根拠・適用指針。10セクションで、順序は固定。要らないセクションは省ける。
 
 厚くしすぎない。10分以内に読める分量が目安。
+
+DESIGN.md を書くスキルは、`/init-design`（作成と更新）・`/scan-ui`（外部サイトから生成）・`/extract-ui`（抽出した値の反映）・`/recolor-ui`（配色の更新）だけにする。
 
 ## 設計思想（design.md の哲学）
 
@@ -90,7 +93,7 @@ components:
 | `name` | 必須。デザインシステムの名前（抜けても lint は何も出さない） |
 | `description` | 1行の説明（省略できる） |
 | `omitted` | 決めていない分類と、その理由（あえて決めない、外部サイトから取得できなかった、など）。`section` に書けるのは `colors` / `typography` / `spacing` / `rounded` / `motion` / `components`。理由を書かないなら、`- rounded` のように名前だけでよい |
-| `colors` | CSS の色。hex を基本とし、`rgb()` / `hsl()` / `oklch()` なども使える（`color()` は使えない）。`primary` は必須 |
+| `colors` | CSS の色。hex を基本とし、`rgb()` / `hsl()` / `oklch()` なども使える（`color()` は使えない）。既存のコードから起こすときは、見比べやすいように、コードと同じ書き方にする。`primary` は必須 |
 | `typography` | レベルごとに `fontFamily`（`,` で区切れば代わりの書体も書ける）/ `fontSize` / `fontWeight`（数値）/ `lineHeight`（寸法か、単位なしの倍率）/ `letterSpacing` / `fontFeature` / `fontVariation` |
 | `rounded` | 寸法 |
 | `spacing` | 寸法か、単位なしの数（列数など） |
@@ -161,7 +164,7 @@ npx -p @google/design.md designmd lint DESIGN.md   # Windows
 | component の参照に引用符が無い（`{colors.primary}`） | 何も出ずに無視される | `grep -nE ': *\{[a-z]+\.' DESIGN.md` で何も出ないか |
 | `spacing` の値の書き間違い（`16xp`、`12px 24px`、`clamp()`） | 何も出ずに消える | `spacing` の数が合うか |
 | 見出しの重複（公式の仕様ではエラー） | 何も出ない | `grep '^## ' DESIGN.md` の一覧に、同じ見出しも、別名どうし（`## Motion` と `## Motion & Micro-interaction` など）も無いか |
-| コントラスト不足 | component の `backgroundColor` と `textColor` の組しか見ない | 文字は 4.5:1、入力欄の枠とアイコンは 3:1 以上かを、明暗の両方で計算する（`color-system.md`「コントラスト比と OKLCH への変換」） |
+| コントラスト不足 | component の `backgroundColor` と `textColor` の組しか見ない | 文字は 4.5:1、入力欄の枠とアイコンは 3:1 以上かを、明暗の両方で、`uiColor()` で計算する（使い方は `color-system.md`「コントラスト比と OKLCH への変換」。ブラウザが無いときは `ui-checks.md`「使い方」） |
 
 更新の前後を比べるときは `npx @google/design.md diff <前> <後>`、Tailwind v4 の CSS に書き出すときは `npx @google/design.md export --format css-tailwind DESIGN.md` を使う。どちらも `motion` は出力しない。`diff` は、警告が増えただけでも `"regression": true` と終了コード 1 を返す。増えたのが `orphaned-tokens` だけなら問題ない。
 
@@ -341,29 +344,25 @@ button-primary は緑の面に紙の白の文字で、1 画面に 1 つだけ置
 - **Don't**: 明朝をボタンや入力欄に使わない — 小さい文字で読みにくい
 ```
 
+## エージェントに読ませる方法
+
+DESIGN.md はプロジェクトルートに置く。ただし、置いただけでは、Claude Code も Codex も自動では読まない。自動で読むのは、Claude Code では `CLAUDE.md` など（`AGENTS.md` は、`CLAUDE.md` が無いときだけ）、Codex では `AGENTS.md`。
+
+- このプラグインのスキルは、作業の前に DESIGN.md を必ず読む（`design-md-gate.md` の前段ゲート）。
+- スキルを使わない作業でも読ませるには、プロジェクトが使っている指示ファイル（Claude Code は `CLAUDE.md`、Codex などは `AGENTS.md`）に、次の一文を足す（`/init-design` が、ユーザーに確かめてから足す）。
+
+  ```markdown
+  UI（画面・コンポーネント・CSS）を作る・直すときは、先に DESIGN.md を読み、その値（front matter のトークン）と本文の指針だけを使うこと。
+  ```
+
+- `CLAUDE.md` に `@DESIGN.md` と書いて取り込む方法もある。ただし、会話を始めるたびに全文が読み込まれるので、一文を足すほうを勧める。
+
 ## 肥大化を防ぐ運用
 
 DESIGN.md は「このプロジェクトで守ることだけ・更新型」で小さく保つ:
 
 - **意図は1〜2文、一般論は書かない**: 値を選んだ意図は、「朱は期限と延滞だけ。飾りに使うと期限が目に入らなくなる」のように本文に1〜2文で書く。WCAG の説明や配色の理論は書かない（`reference/` に委ねる）。
-- **行数の目安**: 「出力例」（明暗あり、文字3レベル、部品6つ）で、front matter 約100行＋本文約70行。文字のレベルや部品が増えても、合わせて**250行以内**に収める。
+- **行数の目安**: 「出力例」（明暗あり、文字3レベル、部品6つ）で、front matter 約100行＋本文約70行。文字のレベルや部品が増えても、合わせて**250行以内**に収める。収まらなければ、1 つのトークンを 1 行にまとめる（`body-md: { fontFamily: Noto Sans JP, fontSize: 16px, fontWeight: 400, lineHeight: 28px }`。lint でも同じに読まれる）。このとき、`,` を含む値（書体の並び、`cubic-bezier()`）は引用符で囲む。囲まないと、`,` の後が別の項目として読まれる。
 - **更新型（追記でなく上書き）**: スキルが書き戻す際は新セクションを足さず、既存値を上書き・統合する。
 - **トークン外出し**: 大規模化したら `tokens.css` / `tokens.json` に分離し、DESIGN.md は「Summary ＋散文＋参照（`` `@tokens.json` ``）」に保つ。
 - **スリム化は init-design が担う**: 重複・冗長が溜まったら `/init-design` が重複統合で整理する（情報量は減らさず冗長だけ削る）。
-
-## このreferenceの使い方
-
-以下のコマンドスキルが、DESIGN.md を読み書きするときに参照する:
-- `init-design` — DESIGN.md の新規作成・更新（主たる利用者）
-- `scan-ui` — 外部 URL を分析して DESIGN.md を生成する際の出力契約
-- `extract-ui` — 抽出したトークン・コンポーネントを front matter 形式へ反映する際の書式
-- `recolor-ui` — `colors` front matter を再配色する際の書式
-- `preview-ui` — DESIGN.md を読み取り、preview.html へ転記する際の書式
-
-`design-md-gate.md` の前段ゲートも、読み込むトークンの正規キーとして本リファレンスを参照する。
-
-**関連リファレンス:**
-- `design-tokens.md` — トークンの階層構造・命名・CSS 変数への変換・段階導入の理論（2層トークンの「なぜ」）
-- `design-system.md` — デザインシステム全体の構成と DESIGN.md の位置づけ
-- `color-system.md` — セマンティックカラー設計・コントラスト・ダークモード対応
-- `motion-design.md` — `motion` に書く時間と加減速の選び方

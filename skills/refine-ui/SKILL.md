@@ -17,15 +17,28 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 - `ui-design-grounding/reference/design-md-gate.md`
 - `ui-design-grounding/reference/change-gate.md`
-- `ui-design-grounding/reference/design-artifacts.md`
 - `ui-design-grounding/reference/anti-patterns.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
 - `ui-design-grounding/reference/usability.md`
+- `ui-design-grounding/reference/cognitive.md`
+- `ui-design-grounding/reference/spatial-layout.md`
+- `ui-design-grounding/reference/typography.md`
+- `ui-design-grounding/reference/japanese.md`
+- `ui-design-grounding/reference/color-system.md`
+- `ui-design-grounding/reference/motion-design.md`
+- `ui-design-grounding/reference/wording.md`
+- `ui-design-grounding/reference/accessibility.md`
+- `ui-design-grounding/reference/responsive-design.md`
 
 ## 手順
 
 ### 0. 基準の確認（DESIGN.md 前段ゲート）
 
 `design-md-gate.md` の **前段ゲート** を実施する。DESIGN.md があれば front matter のトークンと本文の指針を**基準として読み込む**（リファレンスより優先）。無ければ未整備として扱い `/init-design`（外部 URL からは `/scan-ui`）を提案する。基準なしに「問題なし」と断定しない。
+
+続けて、`change-gate.md`「レポートの引き継ぎ」「途中の計画を続ける」に従い、過去の評価レポートにある同じ画面の指摘を診断の候補に加え、途中で止まった計画が無いかも確かめる。
 
 ### 1. 観点ベースで診断
 
@@ -34,32 +47,43 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 | 逸脱の兆候 | 観点 | 委譲する第2層 |
 |-----------|------|--------------|
 | 階層が不明確・余白がバラバラ | レイアウト | `arrange-ui` |
-| 文字が読みにくい・フォント階層が弱い | タイポグラフィ | `typeset-ui` |
+| 文字が読みにくい・フォント階層が弱い・日本語が語の途中で折れる | タイポグラフィ | `typeset-ui` |
 | コントラスト不足・主色が合っていない | 色 | `recolor-ui`（コントラスト不足だけなら使い方 B = `--contrast`） |
 | 色数が多く、まとまりが無い | 色 | `calm-ui` |
 | 同じ役割の色や部品が、場所によって違う | 一貫性 | `extract-ui` |
 | 動きが無い／過剰 | モーション | `animate-ui`（過剰なら `calm-ui`） |
 | 文言が曖昧・用語がバラバラ | 文言 | `clarify-ui` |
 | キーボードで使えない・読み上げで伝わらない・フォーカスが見えない | アクセシビリティ | `access-ui` |
-| 壊れやすい・i18n で崩れる | 堅牢性 | `guard-ui` |
+| 壊れやすい・i18n で崩れる・確かめずに消える | 堅牢性 | `guard-ui` |
 | モバイルで崩れる | レスポンシブ | `adapt-ui` |
 | 表示が遅い | 性能 | `optimize-ui` |
 | 情報過多・ごちゃつく | 簡素化 | `slim-ui` |
 | 派手すぎる・うるさい | 印象（抑える） | `calm-ui` |
 | 地味・印象が弱い | 印象（強める） | `boost-ui` |
 
+1 つの訴えが複数の行に当てはまるときは、画面を見て、原因で選ぶ。「ごちゃごちゃしている」なら、同時に見えるものが多い → `slim-ui`、数は妥当だが並びと余白に差が無い → `arrange-ui`、色や飾りが競い合っている → `calm-ui`。原因が 2 つ以上あれば、減らす → 並べる → 色の順に直す（何を残すかが決まらないと、並べ方が決まらない）。
+
+表の兆候は入口なので、当てはまるだけでは逸脱と決めない。準備で読んだ要点の基準（DESIGN.md に定めがあれば、そちらが先）と照らし、**基準との差**を示す。
+
+- 差は「どこが、いまどうなっていて、基準はどうか」で書く（例: 商品説明の本文が 13px。`typography.md` の基準は 16px 以上）。
+- 照らす先: レイアウト = `spatial-layout.md`、文字 = `typography.md`（日本語の画面では `japanese.md` も）、色 = `color-system.md`、動き = `motion-design.md`、文言 = `wording.md`、アクセシビリティ = `accessibility.md`、画面幅 = `responsive-design.md`、情報の多さ = `cognitive.md`、使いやすさと一貫性 = `usability.md`、印象と AI が作る UI の兆候 = `anti-patterns.md`。
+- 要点だけでは決められないときは、要点が指す節を読む。
+- 要点に基準の無い観点（性能・堅牢性など）は、確かめた事実（表示までの時間、崩れた入力の例など）を書く。基準も事実も示せないものは、「推測」と書く。
+
 ### 1.5 変更承認ゲート
 
 `change-gate.md` に従い、診断結果を改善提案（逸脱観点ごとの変更点・対象・自前 or 委譲先・規模判定）としてユーザーに提示し、承認を得る。
 
+- 提案の表に入れるのは、依頼（訴え、または「レポートの指摘を直して」など）に関わるものだけにする。診断の途中で見つけた別の問題は、表の下に重い順で添え、一緒に直すかを聞く。
+- 自前で直すか委譲するかを先に決めてから（線引きは手順2）、規模を判定する。
 - 規模が **小** → 実装計画を会話内で示して承認を得る。
-- 規模が **大** → 改善設計（`design-artifacts.md` の改善設計テンプレート）を `.design/specs/yyyy-mm-dd-{name}.md` に保存して承認を得る。続けて実装計画を `.design/plans/yyyy-mm-dd-{name}.md` に保存して承認を得る。
+- 規模が **大** → `design-artifacts.md` を読み、改善設計（同ファイルの改善設計テンプレート）を `.design/specs/yyyy-mm-dd-{name}.md` に保存して承認を得る。続けて実装計画を `.design/plans/yyyy-mm-dd-{name}.md` に保存して承認を得る。設計と計画の「状態」は、`change-gate.md`「フロー」に従って書き換える。
 - 承認された項目だけを手順2で直す。
 - 直し始める前に、変更前の画面を残す（`change-gate.md`「検証」の手順1）。訴えのあった画面・状態・幅を必ず含める。
 
 ### 2. 直す（軽微は自前・深掘りは委譲）
 
-特定した観点を直す。**軽微な逸脱は本スキル内で直し**、専門的な深掘りが要る観点だけ該当の第2層スキルへ委譲する（委譲するときは承認済み実装計画のうち委譲先に割り当てるタスクを明示して渡す。委譲先はゲートを省略して修正を完遂する）。複数観点に逸脱があれば、自前修正または委譲で順に片付ける。`implement-ui` と同じく「軽微＝自前／深掘り＝委譲」の判断で動く。
+特定した観点を直す。**軽微な逸脱は本スキル内で直し**、専門的な深掘りが要る観点だけ該当の第2層スキルへ委譲する（委譲するときは承認済み実装計画のうち委譲先に割り当てるタスクを明示して渡す。委譲先はゲートを省略して修正を完遂する）。軽微とは、1 つの観点につき 1〜2 か所の値や文言で済むもの（DESIGN.md の値に戻す、余白を 1 段変える、見出しを足すなど）。それより広いものと、値や中身を決め直すもの（配色、書体、何を削るか）は委譲する。複数観点に逸脱があれば、自前修正または委譲で順に片付ける。
 
 ### 3. 横断波及判定（第1層オーケストレーターの責務）
 

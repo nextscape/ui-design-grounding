@@ -14,16 +14,19 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - `ui-design-grounding/reference/interview.md`
 - `ui-design-grounding/reference/design-artifacts.md`
 - `ui-design-grounding/reference/information-arch.md`
-- `ui-design-grounding/reference/wording.md`
-- `ui-design-grounding/reference/design-system.md`
-- `ui-design-grounding/reference/design-tokens.md`
-- `ui-design-grounding/reference/color-system.md`
-- `ui-design-grounding/reference/accessibility.md`
-- `ui-design-grounding/reference/typography.md`
-- `ui-design-grounding/reference/spatial-layout.md`
-- `ui-design-grounding/reference/responsive-design.md`
 - `ui-design-grounding/reference/design-md-gate.md`
 - `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
+- `ui-design-grounding/reference/usability.md`
+- `ui-design-grounding/reference/cognitive.md`
+- `ui-design-grounding/reference/legibility.md`
+- `ui-design-grounding/reference/interaction.md`
+- `ui-design-grounding/reference/wording.md`
+- `ui-design-grounding/reference/accessibility.md`
+- `ui-design-grounding/reference/responsive-design.md`
+- `ui-design-grounding/reference/design-system.md`
 
 ## 入力
 
@@ -46,6 +49,8 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 **本スキルは構造（画面・遷移・情報設計）を設計するもので、DESIGN.md（視覚的憲法）は書き換えない。**
 
+続けて、`change-gate.md`「レポートの引き継ぎ」「途中の計画を続ける」に従い、過去の評価レポートにある自分あての指摘を、解く課題の候補に加え、途中で止まった設計が無いかも確かめる。扱う指摘は、機能設計の「元の指摘」に書く。
+
 ### 1. 要件の明確化判定とインタビュー
 
 要件の明確化状況を判定する: 対象画面・主要ユーザー・成功条件が入力から特定できるか。
@@ -55,17 +60,58 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 インタビュー中に DESIGN.md 級の話題（トーン・参照・新トークン）が出たら、機能設計に記録して手順8の昇格検出に回す。
 
-2. **UX目的の言語化**: この UI が達成すべきユーザー体験を明文化する
-3. **画面・状態の整理**: 必要な画面と各画面の状態（初期/ローディング/成功/エラー/空）を洗い出す
-4. **情報構造と画面遷移**: 情報の階層、グルーピング、ナビゲーション、画面間の遷移を設計する
-5. **既存資産の確認**: 既存のコンポーネント・CSS・トークン資産を確認し、再利用可能なものを特定する
-6. **ワーディング方向性**: ラベル、メッセージ、ガイダンスの方向性を検討する
-7. **実装を見据えた構造提案**: レスポンシブ、アクセシビリティ、パフォーマンスを考慮した構造を提案する
+### 2. UX目的の言語化
+
+この UI が達成すべきユーザー体験を明文化する。
+
+### 3. 画面・状態と既存資産の整理
+
+- 必要な画面と、各画面の状態（初期/ローディング/成功/エラー/空）を洗い出す。
+- 既存のコンポーネント・CSS・トークン資産を確認し、再利用可能なものを特定する（手順4 の比較で使う）。
+- 画面に要るデータが、今の API やコードから取れるかを確かめる。取れないものは「要確認事項」に書き、設計がそれを前提にしているなら、その旨も書く。
+
+### 4. 情報構造と画面遷移（構造の案を比べて選ぶ）
+
+情報の階層、グルーピング、ナビゲーション、画面間の遷移を設計する。
+
+1. **案を作る**: 構造の案を 2〜3 個作る。画面の分け方、主な操作の置き場所、情報のまとまりのどれかが違うものにする。色や部品の見た目だけが違うものは、案に数えない。
+2. **比べる**: 次の表を埋める。
+
+   | 比べる点 | 案 A | 案 B | 案 C |
+   |---|---|---|---|
+   | 主なタスクを終えるまでの操作の数（数えた前提も書く） | | | |
+   | 1 つの画面で決めることの数（`cognitive.md`） | | | |
+   | 戻る・中断しても、入力や位置が保たれるか | | | |
+   | 320px の幅でも成り立つか（この段階では見立てでよい） | | | |
+   | 新しく作る部品 | | | |
+   | 初見の人が、画面の目的と最初に押すものを言えるか | | | |
+
+3. **初見の人の目で見直す**: 表の最後の行は、画面ごとに `legibility.md` の要点の問いで確かめる。言えない案は、構造を直してから比べ直す。
+4. **選んでもらう**: 推奨を 1 つ、理由と、選ばなかった案の弱い所を添えて示し、ユーザーに選んでもらう。インタビューの質問の 1 つとして聞くので（形は `interview.md`「実施プロトコル」）、承認の回数は増えない。設計の承認は手順8 で得る。
+
+選んだ案と見送った案は、機能設計の「判断とトレードオフ」に残す。
+
+既存の画面に項目を 1 つ足すだけのように、構造が決まっている変更では、案の比較を省く。省いた理由を「判断とトレードオフ」に書く。
+
+### 5. 主要インタラクションの整理
+
+主な操作と、それに対する画面の応答（状態の変化・遷移・フィードバック）を決める。`interaction.md` の要点と照らす。
+
+### 6. ワーディング方向性
+
+ラベル、メッセージ、ガイダンスの方向性を検討する。
+
+### 7. 実装を見据えた構造提案
+
+- レスポンシブ、アクセシビリティ、パフォーマンスを考慮した構造を提案する。
+- まとめた構造を、`usability.md`・`cognitive.md`・`accessibility.md`・`responsive-design.md` の要点と照らす。当てはまる問題があれば、保存の前に直す。
 
 ### 8. 機能設計の保存・承認と昇格検出
 
-- 設計結果を `design-artifacts.md` の機能設計テンプレートに従い `.design/specs/yyyy-mm-dd-{name}.md` に保存する（`{name}` は機能・画面から導いた小文字ハイフン区切り）。
+- 設計結果を `design-artifacts.md` の機能設計テンプレートに従い `.design/specs/yyyy-mm-dd-{name}.md` に保存する（`{name}` は機能・画面から導いた小文字ハイフン区切り）。先頭の「状態」は `提案中` とする。
+- 色・文字・余白などの見た目の値は、設計に書かず、DESIGN.md を参照する。DESIGN.md が無いか最小構成で、設計に値を書く必要があるときだけ、その観点の要点（先頭の 40 行）を読んでから書く（色 = `color-system.md`、文字 = `typography.md`、余白と階層 = `spatial-layout.md`、トークンの名前 = `design-tokens.md`）。
 - 保存した設計の要約と保存先を示し、`change-gate.md` に従って**設計の承認**を得る。修正の要望があれば設計を直して再提示する。承認されるまで手順9へ進まない。
+- 承認を得たら、設計の「状態」を `承認済み（yyyy-mm-dd）` に書き換える。
 - DESIGN.md 級の恒久的決定（トーンの明確化・新トークン候補・画面横断の新規約）が生まれていれば「DESIGN.md へ昇格すべき決定」として列挙し、`/init-design` を提案する（本スキルからは書き換えない）。
 
 ### 9. 実装への受け渡し
@@ -74,8 +120,9 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 固有の実装ワークフロー（CLAUDE.md / AGENTS.md の記載・ユーザー指定・導入済みの実装プロセス系スキル。スキルは明記が無くても暗黙に期待されうる — 迷えばユーザーに確認）の有無で分岐する:
 
-- **ある / 実装が UI に閉じない** → 承認済みの機能設計（`.design/specs/`）と DESIGN.md を設計入力として渡す。UI 実装フェーズで `/implement-ui` を部品として使える。
+- **ある** → 承認済みの機能設計（`.design/specs/`）と DESIGN.md を設計入力として渡す。UI 実装フェーズで `/implement-ui` を部品として使える。実装が終わったら、設計の「状態」と、「元の指摘」のレポートの「状態」を書き換えるように、渡す先へ伝える（`change-gate.md`「フロー」「レポートの引き継ぎ」）。
 - **無く、UI に閉じる** → `/implement-ui` へ（設計承認済みとして実装計画から始まる）。
+- **無く、UI に閉じない**（要るデータや API がまだ無いなど） → 画面の外で先に決めることと作ることを一覧にして、ユーザーに示す。画面は、決まった範囲から `/implement-ui` で作る。
 
 ## 出力フォーマット
 
@@ -86,6 +133,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - 機能設計の保存先: `.design/specs/yyyy-mm-dd-{name}.md`（承認: 済 / 修正待ち）
 - UX目的: ...
 - 画面構成: [画面一覧と遷移の要点]
+- 構造の案: [選んだ案とその理由 / 見送った案の弱い所。比較を省いたときは、その理由]
 - 体験原則: [最大3つ]
 
 ## DESIGN.md へ昇格すべき決定（あれば）

@@ -12,17 +12,22 @@ argument-hint: "[対象 (画面、コンポーネント、機能...)]"
 ui-design-grounding スキルを呼び出し、以下のリファレンスを読み込む:
 
 - `ui-design-grounding/reference/wording.md`
+- `ui-design-grounding/reference/design-md-gate.md`
+- `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
 - `ui-design-grounding/reference/japanese.md`
 - `ui-design-grounding/reference/cognitive.md`
 - `ui-design-grounding/reference/accessibility.md`
-- `ui-design-grounding/reference/design-md-gate.md`
-- `ui-design-grounding/reference/change-gate.md`
 
 ## 手順
 
 ### 0. 基準の確認（DESIGN.md 前段ゲート）
 
 `design-md-gate.md` の **前段ゲート** を実施する。DESIGN.md があれば用語規約・ボイス／トーン指針を基準として読み込み（リファレンスより優先）、なければ未整備として扱い `/init-design` を提案する。基準なしに「問題なし」と判断しない。
+
+続けて、`change-gate.md`「レポートの引き継ぎ」「途中の計画を続ける」に従い、過去の評価レポートにある自分あての指摘を診断の候補に加え、途中で止まった計画が無いかも確かめる。
 
 ### 1. テキストの棚卸し
 
@@ -60,13 +65,13 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
   - ログイン / サインイン → 1つに統一
 
 **表記の統一（日本語の画面）**:
-- 文体・長音・記号・数字・日付の書き方が混ざっていないか（`japanese.md`「文体と表記」「数字・日付・金額」。画面を開けるなら、「確かめ方」の関数で候補を出す）
+- 文体・長音・記号・数字・日付の書き方が混ざっていないか（`japanese.md`「文体と表記」「数字・日付・金額」。画面を開けるなら、`() => uiJapanese()` で候補を出す。仕込み方は `ui-checks.md`「使い方」、結果の読み方は `japanese.md`「確かめ方」）
+
+日本語の画面なら、直し方を決める前に、`japanese.md`「数字・日付・金額」「文体と表記」を読む。
 
 ### 2.5 変更承認ゲート
 
-`change-gate.md` に従い、ここまでの診断を改善提案（変更点・対象・規模判定）としてユーザーに提示し、承認を得てから次の手順に進む。規模が小なら実装計画を会話内で示して承認を得る。大なら設計（`.design/specs/`）と実装計画（`.design/plans/`）をそれぞれ保存して承認を得る。以降の手順は承認された項目だけを実施する。
-
-第1層（`refine-ui` / `implement-ui`）から承認済みの実装計画を受け取っている場合は、このゲートを省略し、計画のうち自分に割り当てられたタスクの範囲だけを実施する。範囲外の変更が必要になったら手を止め、差分を提案する。
+`change-gate.md` に従い、ここまでの診断を改善提案としてユーザーに示し、承認を得てから次の手順に進む（小規模は会話内の実装計画、大規模は設計と実装計画の保存も要る）。以降は、承認された項目だけを行う。第1層から承認済みの実装計画を受け取っているときは、このゲートを省略し、割り当てられた範囲だけを行う。範囲の外の変更が必要になったら、手を止めて差分を提案する。
 
 ### 3. 改善の実施
 

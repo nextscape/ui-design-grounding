@@ -11,19 +11,24 @@ argument-hint: "[対象 (画面、コンポーネント、機能...)]"
 
 ui-design-grounding スキルを呼び出し、以下のリファレンスを読み込む:
 
+- `ui-design-grounding/reference/anti-patterns.md`
+- `ui-design-grounding/reference/design-md-gate.md`
+- `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
 - `ui-design-grounding/reference/typography.md`
 - `ui-design-grounding/reference/color-system.md`
 - `ui-design-grounding/reference/spatial-layout.md`
 - `ui-design-grounding/reference/motion-design.md`
-- `ui-design-grounding/reference/anti-patterns.md`
-- `ui-design-grounding/reference/design-md-gate.md`
-- `ui-design-grounding/reference/change-gate.md`
 
 ## 手順
 
 ### 0. 基準の確認（DESIGN.md 前段ゲート）
 
 `design-md-gate.md` の **前段ゲート** を実施する。DESIGN.md があればそのトークン・規約を基準として読み込み（リファレンスより優先）、なければ未整備として扱い `/init-design` を提案する。基準なしに「問題なし」と判断しない。
+
+続けて、`change-gate.md`「レポートの引き継ぎ」「途中の計画を続ける」に従い、過去の評価レポートにある自分あての指摘を診断の候補に加え、途中で止まった計画が無いかも確かめる。
 
 ### 1. 現在の印象を多軸で評価
 
@@ -40,21 +45,29 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - 全軸を均等に上げるのではなく、**1-2軸に集中**する
 - 明確なコンセプト方向を1つ設定する（例: 「大胆なタイポグラフィ主導」「色彩の戦略的強調」）
 
+強める軸を選んだら、値を決める前に、その軸の節を読む（選ばなかった軸の節は読まなくてよい）:
+
+| 選んだ軸 | 読む節 |
+|---|---|
+| タイポグラフィの個性 | `typography.md`「モジュラースケール」「フォント選定」 |
+| 色の大胆さ | `color-system.md`「3. 階層レイヤー（Hierarchy / Emphasis）」「色域（sRGB に収める）」「アクセシビリティ観点の色設計」 |
+| 空間のドラマ | `spatial-layout.md`「スペーシングスケール」「視覚階層の多次元化」 |
+| モーション | `motion-design.md`「デュレーション体系」「イージングカーブ」「アニメーション性能ルール」「prefers-reduced-motion 対応」 |
+| 視覚効果 | `spatial-layout.md`「深度とエレベーション」 |
+
 ### 2.5 変更承認ゲート
 
-`change-gate.md` に従い、ここまでの診断を改善提案（変更点・対象・規模判定）としてユーザーに提示し、承認を得てから次の手順に進む。規模が小なら実装計画を会話内で示して承認を得る。大なら設計（`.design/specs/`）と実装計画（`.design/plans/`）をそれぞれ保存して承認を得る。以降の手順は承認された項目だけを実施する。
-
-第1層（`refine-ui` / `implement-ui`）から承認済みの実装計画を受け取っている場合は、このゲートを省略し、計画のうち自分に割り当てられたタスクの範囲だけを実施する。範囲外の変更が必要になったら手を止め、差分を提案する。
+`change-gate.md` に従い、ここまでの診断を改善提案としてユーザーに示し、承認を得てから次の手順に進む（小規模は会話内の実装計画、大規模は設計と実装計画の保存も要る）。以降は、承認された項目だけを行う。第1層から承認済みの実装計画を受け取っているときは、このゲートを省略し、割り当てられた範囲だけを行う。範囲の外の変更が必要になったら、手を止めて差分を提案する。
 
 ### 3. 具体的な変更を実施
 
 **タイポグラフィ**:
-- より個性的なフォントへの変更（typography.md の推奨リストから）
+- より個性的なフォントへの変更（`typography.md`「使い古されたフォントの回避」の代替から）
 - サイズ比率の拡大（1.5 Perfect Fifth 等の大きめ比率）
 - ウェイト差の強調（Light × Bold の対比）
 
 **色**:
-- アクセントカラーの面積拡大（10% から 15〜20% まで。増やすときの条件は color-system.md の「60-30-10 ルール」に従う）
+- アクセントカラーの面積拡大（10% から 15〜20% まで。増やすときの条件は `color-system.md`「3. 階層レイヤー（Hierarchy / Emphasis）」の 60-30-10 ルールに従う）
 - 彩度の戦略的な調整
 - コントラストの強化（背景と前景の差を広げる）
 
@@ -70,7 +83,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 ### 4. AI slop チェック
 
-anti-patterns.md の AI生成UI品質ゲートで確認:
+`anti-patterns.md`「AI生成UI品質ゲート」で確認:
 - 増幅がテンプレート的（パープルグラデーション、グラスモーフィズム等）に陥っていないか
 - 意図的な個性が出ているか
 

@@ -11,6 +11,13 @@ argument-hint: "[対象 (画面、コンポーネント、機能...)]"
 
 ui-design-grounding スキルを呼び出し、以下のリファレンスを読み込む:
 
+- `ui-design-grounding/reference/anti-patterns.md`
+- `ui-design-grounding/reference/playwright.md`
+- `ui-design-grounding/reference/design-md-gate.md`
+- `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
 - `ui-design-grounding/reference/spatial-layout.md`
 - `ui-design-grounding/reference/typography.md`
 - `ui-design-grounding/reference/color-system.md`
@@ -19,27 +26,43 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - `ui-design-grounding/reference/accessibility.md`
 - `ui-design-grounding/reference/motion-design.md`
 - `ui-design-grounding/reference/wording.md`
+- `ui-design-grounding/reference/japanese.md`
 - `ui-design-grounding/reference/responsive-design.md`
-- `ui-design-grounding/reference/anti-patterns.md`
-- `ui-design-grounding/reference/playwright.md`
-- `ui-design-grounding/reference/design-md-gate.md`
-- `ui-design-grounding/reference/change-gate.md`
 
 ## 注意
 
 - **polish は最終ステップ**。機能が完成していない場合は、先に `/implement-ui` などで完成させることを提案する
 - 評価系スキルとの違い: **polish-ui は承認を得たうえで、問題を実際に修正する**
-- **実地観察で進める**: `playwright.md` の準備を実施し、各チェック項目は「そのはず」で判定せず Playwright MCP で**検出 → 変更承認ゲート → 修正 → 再観察で反映を確認**する（`playwright.md`「修正系」の型）。特にインタラクション状態・レスポンシブ・マイクロインタラクションは実際に発火/リサイズして確認する。ツールが使えないときは「準備（共通）」の扱いに従い、画面で確かめていないことを「未検証」と書く。
+- **実地観察で進める**: `playwright.md` の準備を実施し、各チェック項目は「そのはず」で判定せず Playwright MCP で**検出 → 変更承認ゲート → 修正 → 再観察で反映を確認**する（`playwright.md`「観察の規律（スキルの型で使い分ける）」の修正系の型）。特にインタラクション状態・レスポンシブ・マイクロインタラクションは実際に発火/リサイズして確認する。ツールが使えないときは「準備（共通）」の扱いに従い、画面で確かめていないことを「未検証」と書く。
 
 ## 手順
 
-手順1〜10 のチェックリストを順に確認して問題を一覧化する（ここでは修正しない）。日本語の画面では、`japanese.md` を読み、その「確かめ方」も見る。すべての項目を確認し終えたら `change-gate.md` に従い、一覧を改善提案（変更点・対象・規模判定）としてユーザーに提示し、承認を得る。規模が小なら実装計画を会話内で示して承認を得る。大なら設計（`.design/specs/`）と実装計画（`.design/plans/`）を保存して承認を得る。承認を得たら、直す前に変更前を残す（`change-gate.md`「検証」の手順1。手順1〜10 で取ったものは、そのまま使う）。承認された項目だけを修正し、手順11 で確かめる。
+手順1〜10 のチェックリストを順に確認して問題を一覧化する（ここでは修正しない）。日本語の画面では、`japanese.md`「確かめ方」を読み、その項目も確かめる。
 
-第1層（`refine-ui` / `implement-ui`）から承認済みの実装計画を受け取っている場合は、このゲートを省略し、計画のうち自分に割り当てられたタスクの範囲だけを実施する。範囲外の変更が必要になったら手を止め、差分を提案する。
+問題を見つけるのは、チェックリストと各リファレンスの要点で足りる。問題が見つかったら、直し方を決める前に、その観点の節（要点が指す節）を読む。
+
+| 手順 | 節を読むリファレンス |
+|---|---|
+| 1. 視覚的アラインメント | `spatial-layout.md` |
+| 2. タイポグラフィ | `typography.md`（日本語の書体・字間・折り返しは `japanese.md`） |
+| 3. 色・コントラスト | `color-system.md`、トークンは `design-tokens.md` |
+| 4. インタラクション状態 | `interaction.md`、`accessibility.md` |
+| 5. マイクロインタラクション | `motion-design.md` |
+| 6. コンテンツ・コピー | `wording.md`（日本語の表記は `japanese.md`） |
+| 7. フォーム・入力 | `interaction.md`、`accessibility.md`（日本語の入力は `japanese.md`） |
+| 8. エッジケース | `wording.md`、`interaction.md`（日本語の折り返しは `japanese.md`） |
+| 9. レスポンシブ | `responsive-design.md`、対象の大きさは `accessibility.md` |
+| 10. パフォーマンス | `motion-design.md`、画像は `responsive-design.md` |
+
+すべての項目を確認し終えたら、変更承認ゲートに進む。`change-gate.md` に従い、ここまでの診断を改善提案としてユーザーに示し、承認を得てから次の手順に進む（小規模は会話内の実装計画、大規模は設計と実装計画の保存も要る）。以降は、承認された項目だけを行う。第1層から承認済みの実装計画を受け取っているときは、このゲートを省略し、割り当てられた範囲だけを行う。範囲の外の変更が必要になったら、手を止めて差分を提案する。大規模のときは、見つけた問題の全件を、設計の「背景と診断結果」に表で残す（今回は直さないものも含める）。
+
+承認を得たら、直す前に変更前を残す（`change-gate.md`「検証」の手順1。手順1〜10 で取ったものは、そのまま使う）。直し終えたら、手順11 で確かめる。
 
 ### 0. 基準の確認（DESIGN.md 前段ゲート）
 
-`design-md-gate.md` の **前段ゲート** を実施する。DESIGN.md があればそのトークン・規約を基準として読み込み（リファレンスより優先）、以降のチェックはこの基準に照らして行う。なければ未整備として扱い `/init-design` を提案する。
+`design-md-gate.md` の **前段ゲート** を実施する。DESIGN.md があればそのトークン・規約を基準として読み込み（リファレンスより優先）、以降のチェックはこの基準に照らして行う。チェックリストの書体・段数・大きさ・動きと違っていても、DESIGN.md のとおりなら合格とする（WCAG の AA に届かない値を除く）。なければ未整備として扱い `/init-design` を提案する。
+
+続けて、`change-gate.md`「レポートの引き継ぎ」「途中の計画を続ける」に従い、過去の評価レポートにある同じ画面の指摘を診断の候補に加え、途中で止まった計画が無いかも確かめる。
 
 ### 1. 視覚的アラインメント
 - [ ] 要素の揃いが正確か（グリッド準拠）
@@ -53,7 +76,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - [ ] 可読性（行長は日本語で全角 40 字以内、欧文で 65ch 以内。適切な行間）
 
 ### 3. 色・コントラスト
-- [ ] デザイントークンが使用されているか
+- [ ] デザイントークンが使用され、値（角丸・影も）が DESIGN.md と合っているか
 - [ ] コントラスト比（テキスト 4.5:1、大きな文字 3:1、UI 部品 3:1）
 - [ ] ダークモード対応（該当する場合）
 - [ ] 色の付いた背景の上にグレーの文字を使っていないか（白・黒に近い色か、背景と同じ色相で明度を大きく離した色にする）
@@ -84,7 +107,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 ### 7. フォーム・入力
 - [ ] ラベルが明確（プレースホルダーをラベル代わりにしていない）
-- [ ] バリデーション（blur時）
+- [ ] バリデーション（値を入れて欄を離れたときが推奨。送信のときだけでもよい。1 文字ごとは避ける）
 - [ ] エラー表示（フィールド直下、aria-describedby）
 
 ### 8. エッジケース

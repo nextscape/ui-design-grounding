@@ -23,6 +23,10 @@ argument-hint: "[URL] [--site] [--dark] [--responsive] [--interactions] [--motio
 ui-design-grounding スキルを呼び出し、以下のリファレンスを読み込む:
 
 - `ui-design-grounding/reference/design-md-spec.md`
+- `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
 - `ui-design-grounding/reference/design-tokens.md`
 - `ui-design-grounding/reference/color-system.md`
 - `ui-design-grounding/reference/typography.md`
@@ -31,7 +35,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - `ui-design-grounding/reference/motion-design.md`
 - `ui-design-grounding/reference/responsive-design.md`
 - `ui-design-grounding/reference/anti-patterns.md`
-- `ui-design-grounding/reference/change-gate.md`
+- `ui-design-grounding/reference/ui-checks.md`
 
 ## モードとキャプチャオプション
 
@@ -45,8 +49,8 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 | フラグ | 取得内容 | 取得方法 |
 |--------|---------|---------|
-| `--motion` | ランタイムアニメーションの choreography（duration / easing / iterations） | `document.getAnimations()` を別パスで集計 |
-| `--interactions` | hover / focus の状態差分（色・枠・transform・shadow の delta） | 代表要素を `browser_hover`、focus は `browser_press_key`（Tab）でフォーカスしてから再評価し静止状態と差分 |
+| `--motion` | ランタイムアニメーションの choreography（duration / easing / iterations） | `uiAnimations()` を別パスで流す |
+| `--interactions` | hover / focus の状態差分（色・枠・transform・shadow の delta） | 代表要素を `browser_hover`、focus は `browser_press_key`（Tab）でフォーカスしてから `uiState()` で再評価し静止状態と差分 |
 | `--dark` | ダークモード変種パレット | `prefers-color-scheme: dark` をエミュレート（MCP は `browser_emulate_media`）するか、サイトのダークトグルで切り替え、再抽出して light と対にする |
 | `--responsive` | ブレイクポイントごとのレイアウト変形 | ビューポートを 320 / 768 / 1024 / 1280px にリサイズして再抽出し差分を記録 |
 
@@ -54,183 +58,77 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 ## 分析手段（優先順位・フォールバック）
 
-抽出ロジック（下記の DOM walk スニペット）は**どの手段でも同一のもの**を流す（手段差で結果がぶれないように）。
+抽出には、`ui-checks.md` の `uiScan()`・`uiState()`・`uiAnimations()` を使う（仕込み方は `ui-checks.md`「使い方」）。**どの手段でも同一のもの**を流す（手段差で結果がぶれないように）。
 
-1. **Playwright MCP（第一候補）** — `browser_navigate` でページを開き、`browser_evaluate` に下記スニペットを渡して単一パス抽出。追加パス（motion / interactions / dark / responsive）も `browser_evaluate`・`browser_hover`・`browser_emulate_media`・`browser_resize` で実行。`browser_take_screenshot` で色・レイアウトを目視検証する。
+1. **Playwright MCP（第一候補）** — `browser_navigate` でページを開き、関数を仕込んでから、`browser_evaluate` に `() => uiScan()` を渡して単一パス抽出。追加パス（motion / interactions / dark / responsive）も `browser_evaluate`・`browser_hover`・`browser_emulate_media`・`browser_resize` で実行。`browser_take_screenshot` で色・レイアウトを目視検証する。
 2. **Playwright CLI（フォールバック）** — MCP が無い環境。`npx playwright` で自己完結スクリプトを実行（初回は `npx playwright install chromium`）。`--site` の複数ページ巡回や `--responsive`/`--dark` の `page.setViewportSize()`/`page.emulateMedia()` は for ループが堅牢で、ユーザーが後で再実行できる成果物にもなる。
 3. **WebFetch / 手動貼り付け（最終手段）** — ブラウザが一切使えない環境。静的 HTML/CSS を取得、またはユーザーが貼り付けた computed style から推定する。グラデーション・状態差分・ランタイムモーションは取得不可。**精度が落ちること・取れない次元を出力に明示**する。
 
-### DOM walk 抽出スニペット（共通・単一パス）
+### 単一パスの抽出（`uiScan()`）
 
-色・グラデーション・枠線・タイポグラフィ・フォントソース・余白・角丸・シャドウ・z-index・トランジション・セマンティック領域を1パスで回収する。CORS で読めないクロスオリジン stylesheet は try/catch でスキップする（フォントソース判定が誤検出しないように）。
+`() => uiScan()` は、画面に見えている要素の色・グラデーション・枠線・タイポグラフィ・フォントソース・余白・角丸・シャドウ・z-index・トランジションと、ページの地の色・CSS 変数・中身の幅・セマンティック領域を1パスで回収する。CORS で読めないクロスオリジン stylesheet は、`@font-face` を調べるときに読み飛ばす。
 
-```js
-() => {
-  const bump = (m, k) => { if (k && k !== 'none' && k !== 'normal') m.set(k, (m.get(k) || 0) + 1); };
-  const top = (m, n = 12) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+集計した項目は、`[値, 使っている要素の数]` を多い順に並べたもの（多くは 12 件まで）。読み方を間違えやすいもの:
 
-  const colors = new Map(), bgs = new Map(), gradients = new Map(),
-        fonts = new Map(), sizes = new Map(), weights = new Map(),
-        lineHeights = new Map(), letterSpacings = new Map(),
-        radii = new Map(), shadows = new Map(), spaces = new Map(),
-        transitions = new Map(), zIndexes = new Map(),
-        borders = new Map(), textStyles = new Map();
+| 項目 | 中身 |
+|---|---|
+| `cssVars` | `<html>` に効いている CSS 変数。`total` は総数、`list` は先頭の 80 件。値は計算した後のものなので、別オリジンの指定も出る代わりに、変数どうしの参照（`var()`）は分からない。`--tw-` と `--_` で始まるものは除いてある。`<html>` 以外（`body` やテーマ用のクラス）で定義した変数は出ない |
+| `contentWidths` | 親より狭く、左右の空きが同じ箱の幅と、その `max-width` |
+| `pageBackground` | `<html>` と `<body>` の背景（`backgrounds` は `body` の中だけを数える） |
+| `textStyles` | 文字を直接持つ要素の、大きさ/行の高さ・太さ・字間・書体の組 |
+| `borders` | 線の太さ・色・要素名 |
+| `spacing` | padding と gap の両方 |
 
-  for (const el of document.querySelectorAll('body *')) {
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) continue;       // 非表示要素は除外
-    const s = getComputedStyle(el);
-    bump(colors, s.color);
-    bump(bgs, s.backgroundColor);
-    if (s.backgroundImage && /gradient/.test(s.backgroundImage)) bump(gradients, s.backgroundImage);
-    bump(fonts, s.fontFamily);
-    bump(sizes, s.fontSize);
-    bump(weights, s.fontWeight);
-    bump(lineHeights, s.lineHeight);
-    bump(letterSpacings, s.letterSpacing);
-    bump(radii, s.borderRadius);
-    bump(shadows, s.boxShadow);
-    bump(spaces, s.padding);
-    bump(spaces, s.gap);
-    if (s.transitionDuration && s.transitionDuration !== '0s')
-      bump(transitions, s.transitionDuration + ' ' + s.transitionTimingFunction);
-    if (s.zIndex && s.zIndex !== 'auto') bump(zIndexes, s.zIndex);
-    const side = ['Top', 'Right', 'Bottom', 'Left'].find(k => s[`border${k}Style`] !== 'none' && parseFloat(s[`border${k}Width`]));
-    if (side) bump(borders, `${s[`border${side}Width`]} ${s[`border${side}Color`]} ${el.localName}`);
-    if ([...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))   // 文字を直接持つ要素だけ、値を組で数える
-      bump(textStyles, `${s.fontSize}/${s.lineHeight} ${s.fontWeight} ${s.letterSpacing} ${s.fontFamily.split(',')[0]}`);
-  }
-
-  // フォントソース判定: <link> と @font-face から（Google Fonts / 自己ホスト / システム）
-  const fontSources = [];
-  try {
-    const links = [...document.querySelectorAll('link[href]')].map(l => l.href)
-      .filter(h => /fonts\.(googleapis|gstatic)\.com/.test(h));
-    if (links.length) fontSources.push('google-fonts');
-    let faceCount = 0;
-    for (const sheet of document.styleSheets) {
-      let rules; try { rules = sheet.cssRules; } catch { continue; }   // CORS はスキップ
-      if (!rules) continue;
-      for (const rule of rules) {
-        if (rule.type === 5 /* CSSFontFaceRule */) {
-          faceCount++;
-          const fam = rule.style && rule.style.getPropertyValue('font-family');
-          if (fam) fontSources.push('@font-face:' + fam.trim());
-        }
-      }
-    }
-    if (!links.length && !faceCount) fontSources.push('system/self-hosted-unknown');
-  } catch (e) { fontSources.push('error:' + e.message); }
-
-  // セマンティック領域: ランドマーク + テキストヒューリスティック
-  const regions = [];
-  const tag = (sel, label) => { if (document.querySelector(sel)) regions.push(label); };
-  tag('header,[role=banner]', 'header'); tag('nav,[role=navigation]', 'nav');
-  tag('main,[role=main]', 'main'); tag('footer,[role=contentinfo]', 'footer');
-  tag('aside,[role=complementary]', 'aside');
-  const bt = (document.body.innerText || '').toLowerCase();
-  for (const kw of ['pricing', '料金', 'testimonial', 'feature', 'faq', 'hero'])
-    if (bt.includes(kw)) regions.push('hint:' + kw);
-
-  return {
-    url: location.href, title: document.title,
-    viewport: { w: innerWidth, h: innerHeight },
-    colorScheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
-    pageBackground: ['html', 'body'].map(q => getComputedStyle(document.querySelector(q)).background),   // 上の走査は body の中だけなので、別に読む
-    colors: top(colors), backgrounds: top(bgs), gradients: top(gradients, 8), borders: top(borders),
-    textStyles: top(textStyles, 24),   // 大きさ/行の高さ 太さ 字間 書体
-    fontFamilies: top(fonts), fontSources: [...new Set(fontSources)],
-    fontSizes: top(sizes), fontWeights: top(weights), lineHeights: top(lineHeights),
-    letterSpacings: top(letterSpacings), radii: top(radii), shadows: top(shadows),
-    spacing: top(spaces, 16), transitions: top(transitions), zIndexes: top(zIndexes),
-    regions: [...new Set(regions)],
-  };
-}
-```
+透明色・`0px`・`none`・`normal` のような、指定が無いのと同じ値は数えない。そのため、`radii`・`shadows`・`gradients` などが空なら、そのページでは使われていない。
 
 ### 追加パス: ランタイムモーション（`--motion`）
 
-実際に走っているアニメーションを集計し、`transition` 静的値では見えない choreography（stagger・反復）を取得する。
-
-```js
-() => {
-  const m = new Map();
-  for (const a of document.getAnimations()) {
-    const t = a.effect?.getTiming?.() || {}, frames = a.effect?.getKeyframes?.() || [];
-    // CSS アニメーションの加減速は keyframe の側にある（getTiming() は常に linear を返す）
-    const easing = [t.easing, ...frames.map(f => f.easing)].find(e => e && e !== 'linear') || 'linear';
-    const k = `${a.animationName || a.transitionProperty || a.id}|${t.duration}|${easing}|${t.iterations}`;
-    m.set(k, (m.get(k) || 0) + 1);
-  }
-  return {
-    animationCount: document.getAnimations().length,
-    clusters: [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12),
-  };
-}
-```
+`() => uiAnimations()` を流す。実際に走っているアニメーションを集計し、`transition` 静的値では見えない choreography（stagger・反復）を取得する。返るのは、動いている数（`animationCount`）と、`名前|時間|加減速|回数` ごとの件数（`clusters`）。
 
 ### 追加パス: インタラクション状態差分（`--interactions`）
 
-代表的なインタラクティブ要素（CTA ボタン・カード・リンク）について、静止状態を記録 → hover/focus で状態遷移 → 再評価して **delta**（背景色・文字色・枠・transform・shadow の変化）を抽出する。:hover は JS で合成できないため、必ず実際のポインタ操作（MCP: `browser_hover` / CLI: `locator.hover()`）を挟む。focus は MCP では `browser_press_key`（Tab）、CLI では `locator.focus()` で当てる。
-
-> セレクタの埋め込み方は手段で異なる。MCP の `browser_evaluate` は任意文字列引数を素直に渡せないため、関数内にセレクタを直書きするか対象要素 ref を渡す。CLI は `page.evaluate(fn, selector)` で引数を渡せる。
-
-```js
-// 状態スナップショット（静止/hover/focus それぞれで呼び、差分をとる）
-// MCP では SELECTOR を直書き、CLI では (selector) 引数で受ける
-(selector) => {
-  const el = document.querySelector(selector);
-  if (!el) return null;
-  const s = getComputedStyle(el);
-  return { bg: s.backgroundColor, color: s.color, border: s.border,
-           outline: s.outlineStyle === 'none' ? 'none' : `${s.outline} / offset ${s.outlineOffset}`,
-           boxShadow: s.boxShadow, transform: s.transform, opacity: s.opacity,
-           transition: s.transitionProperty + ' ' + s.transitionDuration,
-           font: `${s.fontSize}/${s.lineHeight} ${s.fontWeight}`, padding: s.padding,
-           radius: s.borderRadius, height: el.getBoundingClientRect().height };
-}
-```
+代表的なインタラクティブ要素（CTA ボタン・カード・リンク）について、静止状態を記録 → hover/focus で状態遷移 → 再評価して **delta**（背景色・文字色・枠・transform・shadow の変化）を抽出する。静止・hover・focus のそれぞれで `() => uiState('.btn')` を流し（引数は要素の CSS セレクタ）、差分をとる。:hover は JS で合成できないため、必ず実際のポインタ操作（MCP: `browser_hover` / CLI: `locator.hover()`）を挟む。focus は MCP では `browser_press_key`（Tab）、CLI では `locator.focus()` で当てる。どちらも、`transition` が終わるまで待ってから流す（途中の色を読まないため）。
 
 ### 追加パス: ダークモード（`--dark`）/ レスポンシブ（`--responsive`）
 
-- **ダークモード**: `prefers-color-scheme: dark` をエミュレート（MCP: `browser_emulate_media` の `colorScheme: "dark"` / CLI: `page.emulateMedia({ colorScheme: 'dark' })`）し、ページを開き直してから単一パススニペットを再実行する。light の結果と**対**にして light/dark の semantic ペアを作る。切り替えた直後に流すと、`transition` の途中の色を読むことがある。サイト独自のトグルがあればそれをクリックし、`browser_wait_for` の `time: 1` で待ってから流す。MCP の指定は開き直しても続くので、終わったら `colorScheme: "light"` に戻す。
-- **レスポンシブ**: ビューポートを 320 / 768 / 1024 / 1280px に順次リサイズ（MCP: `browser_resize` / CLI: `page.setViewportSize()`）し、各幅で単一パススニペットを再実行。レイアウト・余白・表示要素の差分から**ブレイクポイント**と変形ルールを推定する。
+- **ダークモード**: `prefers-color-scheme: dark` をエミュレート（MCP: `browser_emulate_media` の `colorScheme: "dark"` / CLI: `page.emulateMedia({ colorScheme: 'dark' })`）し、ページを開き直してから `uiScan()` を再実行する。light の結果と**対**にして light/dark の semantic ペアを作る。切り替えた直後に流すと、`transition` の途中の色を読むことがある。サイト独自のトグルがあればそれをクリックし、`browser_wait_for` の `time: 1` で待ってから流す。MCP の指定は開き直しても続くので、終わったら `colorScheme: "light"` に戻す。
+- **レスポンシブ**: ビューポートを 320 / 768 / 1024 / 1280px に順次リサイズ（MCP: `browser_resize` / CLI: `page.setViewportSize()`）し、各幅で `uiScan()` を再実行。レイアウト・余白・表示要素の差分から**ブレイクポイント**と変形ルールを推定する。
 
 ### CLI スクリプト雛形（フォールバック時）
 
-この雛形は再実行できる成果物として dark / responsive / motion を**無条件で全取得**する（MCP 経路のようにフラグで重ねない）。不要なパスは削ってよい。`--interactions`（hover/focus delta）は要素特定が要るため雛形では省略 — 必要なら対象セレクタごとに `locator.hover()`/`locator.focus()` → 上記「状態スナップショット」関数を `page.evaluate(fn, selector)` で前後評価して差分を足す。
+この雛形は再実行できる成果物として dark / responsive / motion を**無条件で全取得**する（MCP 経路のようにフラグで重ねない）。不要なパスは削ってよい。`--interactions`（hover/focus delta）は要素特定が要るため雛形では省略 — 必要なら対象セレクタごとに `locator.hover()`/`locator.focus()` の前後で `page.evaluate(s => uiState(s), selector)` を流して差分を足す。
+
+抽出の関数は、`ui-checks.md`「使い方」の 1 で取り出した `ui-checks.js` を、そのまま仕込んで使う。雛形の中へ書き写さない。
 
 ```js
-// scan-extract.js — node scan-extract.js <url> [url2 ...]
+// scan-extract.js — node scan-extract.js <ui-checks.js の絶対パス> <url> [url2 ...]
+// 準備: このファイルを置いたフォルダで npm i playwright と npx playwright install chromium
 const { chromium } = require('playwright');
-const EXTRACT = /* 上記「DOM walk 抽出スニペット」の関数本体をここに貼る */ null;
 const VIEWPORTS = [320, 768, 1024, 1280];
 (async () => {
-  const urls = process.argv.slice(2);
+  const [checks, ...urls] = process.argv.slice(2);
   const browser = await chromium.launch();
   const out = [];
   for (const url of urls) {
     const page = await browser.newPage();
+    await page.addInitScript({ path: checks });   // ページを開き直しても、uiScan() などが使える
+    const scan = () => page.evaluate(() => uiScan());
     await page.goto(url, { waitUntil: 'networkidle' });
-    const rec = { light: await page.evaluate(EXTRACT) };
+    const rec = { light: await scan() };
     // --dark（切り替えた直後は transition の途中の色を読むことがあるので、開き直す）
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.reload({ waitUntil: 'networkidle' });
-    rec.dark = await page.evaluate(EXTRACT);
+    rec.dark = await scan();
     await page.emulateMedia({ colorScheme: 'light' });
     await page.reload({ waitUntil: 'networkidle' });
     // --responsive
     rec.responsive = {};
-    for (const w of VIEWPORTS) {
-      await page.setViewportSize({ width: w, height: 900 });
-      rec.responsive[w] = await page.evaluate(EXTRACT);
+    for (const width of VIEWPORTS) {
+      await page.setViewportSize({ width, height: 900 });
+      rec.responsive[width] = await scan();
     }
     // --motion
-    rec.motion = await page.evaluate(() => document.getAnimations().map(a => {
-      const t = a.effect?.getTiming?.() || {}, frames = a.effect?.getKeyframes?.() || [];
-      const easing = [t.easing, ...frames.map(f => f.easing)].find(e => e && e !== 'linear') || 'linear';
-      return { name: a.animationName || a.transitionProperty || a.id, duration: t.duration, easing, iterations: t.iterations };
-    }));
+    rec.motion = await page.evaluate(() => uiAnimations());
     out.push(rec);
     await page.close();
   }
@@ -243,15 +141,17 @@ const VIEWPORTS = [320, 768, 1024, 1280];
 
 ### 1. 取得
 
-選択した手段で対象 URL（`--site` 時は代表ページ群）を開き、単一パススニペットで raw データを回収する。主ボタン・カード・入力欄には「状態スナップショット」の関数も流し、`components` に書く値と枠線を読む（`--dark` のときは、切り替えた後にも同じ要素へ流す）。指定フラグに応じて追加パス（motion / interactions / dark / responsive）を実行。可能ならスクリーンショットも取得し目視検証に使う。見出し・ボタン・エラーなどの文言も読む（`browser_snapshot`、または `() => document.body.innerText`）。
+選択した手段で対象 URL（`--site` 時は代表ページ群）を開き、関数を仕込み、`uiScan()` で raw データを回収する。主ボタン・カード・入力欄には `uiState()` も流し、`components` に書く値と枠線を読む（`--dark` のときは、切り替えた後にも同じ要素へ流す）。指定フラグに応じて追加パス（motion / interactions / dark / responsive）を実行。可能ならスクリーンショットも取得し目視検証に使う。見出し・ボタン・エラーなどの文言も読む（`browser_snapshot`、または `() => document.body.innerText`）。
 
 ### 2. 正規化・クラスタリング
 
+- **CSS 変数**: `cssVars` にサイトの変数があれば、集計より先に見る。作った人が決めた名前と段（色のランプ、余白・角丸・影の段など）が、そのまま分かる。名前は、このプラグインの役割の名前（`design-tokens.md`「命名規則」）に対応付ける（例: `--color-bg` → `surface`、`--color-text` → `on-surface`）。集計に出てこない値は、ライブラリの既定値などで、画面では使われていないことがあるので、使われているかを確かめてから採る。`total` が 80 を超えるときは、残りを `() => [...document.documentElement.computedStyleMap()].filter(([k]) => /^--(?!tw-|_)/.test(k)).slice(80).map(([k, v]) => k + ': ' + v)` で読む
 - **色**: `rgb()/rgba()` を集計し、近い色をクラスタリングして primitive パレット候補に。最頻の前景/背景から `on-*` ペアを推定。ページの地の色（`surface`）は `pageBackground`、線の色（`outline`）は `borders` から取る。
 - **グラデーション**: `linear/radial-gradient` を type・角度/位置・stops に分解。ブランドの象徴的な装飾なら本文 `## Colors` に明記する。
 - **タイポグラフィ**: `textStyles` の組（大きさ・行の高さ・太さ・字間・書体）をレベル化（headline / body / label）。フォントソース判定（Google Fonts / 自己ホスト `@font-face` / システム）を本文に記録。
 - **余白**: padding/gap の最頻値からベースユニット（4/8px 等）を推定。
-- **角丸・シャドウ**: 最頻値をスケール化。
+- **中身の幅**: `contentWidths` から取り、`## Layout` に書く（ページ全体の幅は `spacing` の `container-max` にも）。`max-width` に px の値があれば、その値を使う。空のときと、`max-width: none` のものしか無いときは、1920px に広げて流し直す（1280px では左右が空かず、出ないことがある）。`none` のものは、広げても同じ幅なら採る。
+- **角丸・シャドウ**: 最頻値をスケール化。`radii` が空なら、角はすべて直角とみなす（`rounded` は書かず、`omitted` に「角はすべて直角」と理由を書く）。
 - **モーション**: 時間と加減速の最頻値に、目的の名前を付ける。hover などの反応に使われているものは `state-change`、要素の出し入れに使われているものは `surface-enter` / `surface-exit` とする。反応に複数の時間があるときは、ボタンとリンクの値を `state-change` とし、ほかは `card-lift` のように部品の動きの名前で足す。
 - **深度**: シャドウのスケールと z-index の階層をまとめ、`## Elevation & Depth` の素材にする。
 - **状態差分（--interactions）**: hover/focus の delta を `components` の `<name>-hover` 等として記録。
@@ -261,7 +161,7 @@ const VIEWPORTS = [320, 768, 1024, 1280];
 
 ### 3. 2層トークンへ整理
 
-`design-tokens.md` の役割語彙に従い、primitive（literal）→ semantic（参照）の2層へ。`design-md-spec.md` の書式に厳密に従う。
+`design-tokens.md`「命名規則」を読み、その役割語彙に従って、primitive（literal）→ semantic（参照）の2層へ。`design-md-spec.md` の書式に厳密に従う。
 
 取得した値のうち、公式の書式で書けないものは次のように直す（直さないと、lint でエラーになるか、値が消える）:
 
@@ -287,15 +187,15 @@ const VIEWPORTS = [320, 768, 1024, 1280];
 
 - グラデーション・color scheme → `## Colors`
 - フォントソース → `## Typography`
-- ブレイクポイント・変形 → `## Layout`
+- ブレイクポイント・変形・中身の幅 → `## Layout`
 - シャドウ＋z-index → `## Elevation & Depth`
 - 角丸 → `## Shapes`
 - 状態差分 → `## Components`（front matter `components` の `-hover` 等）
-- 静的トランジション（単一パスの `transitionDuration`）＋ランタイムモーション → front matter の `motion` と、Shapes の後の `## Motion & Micro-interaction`
+- 静的トランジション（単一パスの `transitions`）＋ランタイムモーション → front matter の `motion` と、Shapes の後の `## Motion & Micro-interaction`
 - 文言 → `## Voice & Content Strategy`。取得した画面から分かる範囲だけを書き、分からなければ節を省く
 - 取れなかった分類 → front matter の `omitted` に理由つきで書く（例: WebFetch で取得したので、動きを読めなかった）
 
-全色を sRGB 変換し WCAG コントラストを検証する。sRGB に収まらない色（`color(display-p3 …)` や彩度の高い `oklch()`。調べ方は `color-system.md`「色域（sRGB に収める）」）は、本文 `## Colors` に、元の値と、sRGB で表したときに見える色（同「コントラスト比と OKLCH への変換」の関数が返す OKLCH）を並べて書く。front matter の値は、`oklch()` なら元のまま変えない。`color()` は書けないので、sRGB で見える色を書く。
+割り当てたすべての役割について、文字と面、入力欄の枠と面の組を挙げ、WCAG コントラストを `uiColor()` で検証する（例: `() => uiColor([['#fff', '#767676']])`。ブラウザが無くても `ui-checks.md`「使い方」の「ブラウザが無いとき」の方法で計算できる。手で計算しない）。sRGB に収まらない色（`color(display-p3 …)` や彩度の高い `oklch()`。`oklch()` の彩度の上限は `uiGamut()` で調べる）は、本文 `## Colors` に、元の値と、sRGB で表したときに見える色（`uiColor()` が返す OKLCH。`color()` を読めるのは、ブラウザの中で流したときだけ）を並べて書く。front matter の値は、`oklch()` なら元のまま変えない。`color()` は書けないので、sRGB で見える色を書く。
 
 ### 6. 検証（lint）
 
@@ -348,7 +248,7 @@ const VIEWPORTS = [320, 768, 1024, 1280];
 - 取り込みは参照・学習目的。商標・独自表現の流用は避ける。
 ```
 
-DESIGN.md 本体は `reference/design-md-spec.md` のフォーマットに従って別途生成し、プロジェクトルート（または指定パス）に書き出す。既存の DESIGN.md がある場合は上書きせず、`change-gate.md` に従って差分を示し承認を得てから書き込む（新規作成は生成結果の要約を示して承認を得る）。
+DESIGN.md 本体は `reference/design-md-spec.md` のフォーマットに従って別途生成し、プロジェクトルート（または指定パス）に書き出す。既存の DESIGN.md がある場合は上書きせず、`change-gate.md` に従って差分を示し承認を得てから書き込む（新規作成は生成結果の要約を示して承認を得る）。承認はこの 1 回でよい（規模の判定と実装計画は要らない）。
 
 ## よくある落とし穴
 

@@ -15,13 +15,26 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 - `ui-design-grounding/reference/design-md-gate.md`
 - `ui-design-grounding/reference/change-gate.md`
-- `ui-design-grounding/reference/design-artifacts.md`
 - `ui-design-grounding/reference/design-system.md`
 - `ui-design-grounding/reference/design-tokens.md`
 - `ui-design-grounding/reference/implementation.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
+- `ui-design-grounding/reference/color-system.md`
+- `ui-design-grounding/reference/typography.md`
+- `ui-design-grounding/reference/spatial-layout.md`
+- `ui-design-grounding/reference/motion-design.md`
+- `ui-design-grounding/reference/interaction.md`
+- `ui-design-grounding/reference/wording.md`
 - `ui-design-grounding/reference/japanese.md`
+- `ui-design-grounding/reference/accessibility.md`
+- `ui-design-grounding/reference/responsive-design.md`
+- `ui-design-grounding/reference/anti-patterns.md`
 
 ## 手順
+
+**続きの確認**: 最初に、`change-gate.md`「途中の計画を続ける」に従い、途中で止まっている計画や設計が無いかを確かめる。承認済みの計画を続けるときは、手順0 のあと、残りのタスクを手順2 から行う（手順1.5 の承認は取り直さない）。
 
 ### 0. 基準の確認（DESIGN.md 前段ゲート）
 
@@ -33,7 +46,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 - 何を作るか（画面・コンポーネント・フロー）と入力（デザイン / 要件 / 制約）を確認する。
 - **実装範囲を判定する**: UI に閉じるなら本スキルで完遂。バックエンド・データ層を含むなら UI 部分のみを担う — 接続コード（API 呼び出し・状態管理・モック）までは書き、サーバー側実装・スキーマ変更は範囲外として明示して、全体はプロジェクトの実装ワークフローに委ねる（迷えばユーザーに確認）。
-- `.design/specs/` に該当する設計（種別: 機能設計）があるかを確認し、あれば読み込んで**機能単位の判断基準**にする。無ければ旧パス `.design/<feature-slug>/FEATURE_DESIGN.md` も確認する（`design-artifacts.md`「旧構造との互換」）。DESIGN.md = 恒久の視覚基準、機能設計 = この機能の UX 判断。矛盾する場合は DESIGN.md を優先し、乖離として報告する。
+- `.design/specs/` に、今回作るものを扱う設計（種別: 機能設計）があるかを確認し（同じ画面でも、別の変更の設計は、承認済みとみなさない）、あれば `design-artifacts.md` と設計を読み込んで、設計を**機能単位の判断基準**にする。設計の「状態」も見る（扱いは手順1.5）。設計が無ければ旧パス `.design/<feature-slug>/FEATURE_DESIGN.md` も確認する（`design-artifacts.md`「旧構造との互換」）。DESIGN.md = 恒久の視覚基準、機能設計 = この機能の UX 判断。矛盾する場合は DESIGN.md を優先し、乖離として報告する。
 - 各コンポーネントの UI 状態を洗い出す: Initial / Loading / Success / Error / Empty。
 - 既存コンポーネント・CSS・トークン資産の再利用可否を確認する。
 
@@ -41,12 +54,17 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 `change-gate.md` に従い、実装に入る前にユーザーの承認を得る。
 
-- **設計がある場合**（`design-ui` が保存し承認済みの機能設計）: 設計の承認は済んでいるため、実装計画から始める。規模が大なら実装計画を `.design/plans/`（設計と同じ `{name}`）に保存し、小なら会話内で示して承認を得る。旧パスの `FEATURE_DESIGN.md` も承認済みの設計とみなし、新構造への移行を提案する。
+- **設計がある場合**: 設計の「状態」で分ける。
+  - `承認済み` → 設計の承認は済んでいるため、実装計画から始める。規模（今回実装する範囲で判定する）が大なら、実装計画を `.design/plans/`（設計と同じ `{name}`）に保存し、小なら会話内で示して承認を得る。
+  - `提案中` か、「状態」の欄が無い → 承認済みかをユーザーに確かめる。承認済みなら、「状態」を `承認済み（yyyy-mm-dd）` に書き換え（欄が無ければ足す）、実装計画から始める。まだなら、設計の承認を先に得る。
+  - `実装済み` → 設計は判断基準として読み、今回の変更は、下の「設計が無い場合」と同じく提案から始める。
+  - 旧パスの `FEATURE_DESIGN.md` には「状態」の欄が無いので、同じように確かめる。あわせて、新構造への移行を提案する。
 - **設計が無い場合**: 実装方針（作るもの・対象ファイル・観点と委譲先・規模判定）を提案して承認を得る。
   - 規模が **大** → `/design-ui` へ委譲して機能設計を作り、その承認を得てから本スキルへ復帰し、実装計画に進む。
   - 規模が **小** → 実装計画を会話内で示して承認を得る。
+- 実装計画を保存するときは、先に `design-artifacts.md` を読み、テンプレートに従う。計画と設計の「状態」を書き換える時点は、`change-gate.md`「フロー」に従う。
 - 手順2以降は承認された計画の範囲だけを実装する。範囲外の変更が必要になったら手を止め、差分を提案する。
-- 既存の画面に手を入れるときは、実装に入る直前に変更前の画面を残す（`change-gate.md`「検証」の手順1）。新しく作る画面には要らない。
+- 既存の画面に手を入れるときは、実装に入る直前に変更前の画面を残す（`change-gate.md`「検証」の手順1。`playwright.md` は、ここで読む）。新しく作る画面には要らない。
 
 ### 2. 観点を横断的に通す（実装）
 
@@ -61,13 +79,15 @@ DESIGN.md（無ければ reference）の基準に沿って実装する。各観�
 | モーション | 状態遷移・マイクロインタラクション | `animate-ui` |
 | 文言 | ラベル・エラー・空状態 | `clarify-ui` |
 | アクセシビリティ | 名前とラベル・見出しとランドマーク・キーボード操作・フォーカス・更新の通知 | `access-ui` |
-| 堅牢性 | オーバーフロー・i18n・エッジケース | `guard-ui` |
+| 堅牢性 | オーバーフロー・i18n・エッジケース・壊す操作の確認 | `guard-ui` |
 | レスポンシブ | ブレイクポイント・入力方式 | `adapt-ui` |
 | 性能 | CWV・画像・フォント | `optimize-ui` |
 
-自前で書く観点のリファレンスが準備の一覧に無いときは、書く前に読む（色 = `color-system.md`、文字 = `typography.md`、余白と階層 = `spatial-layout.md`、動き = `motion-design.md`、入力やフォーカス = `interaction.md`、文言 = `wording.md`、アクセシビリティ = `accessibility.md`、画面幅 = `responsive-design.md`）。
+自前で書く観点は、**書く前に**、次のように品質の基準と照らす。
 
-日本語の画面では、`lang`・和文の書体・折り返し・数字と日付・入力欄・並べ替えと検索を、最初から `japanese.md` に従って書く。
+- その観点の要点と照らす。値や部品の作りを決めるときは、要点が指す節を読む（色 = `color-system.md`、文字 = `typography.md`、余白と階層 = `spatial-layout.md`、動き = `motion-design.md`、入力やフォーカス = `interaction.md`、文言 = `wording.md`、アクセシビリティ = `accessibility.md`、画面幅 = `responsive-design.md`）。
+- `anti-patterns.md` の要点（AI が作る UI に出やすい兆候を含む）に当たる作りは、書いた後に直すのではなく、書く前に避ける。DESIGN.md の指定など、選ぶ理由を説明できるときだけ使い、理由を結果に書く。
+- 日本語の画面では、`lang`・和文の書体・折り返し・数字と日付・入力欄・並べ替えと検索を、最初から `japanese.md` に従って書く。要点と照らし、作りを決めるときは、要点が指す節を読む。
 
 ### 3. 横断波及判定（第1層オーケストレーターの責務）
 
@@ -80,7 +100,8 @@ DESIGN.md（無ければ reference）の基準に沿って実装する。各観�
 - **UI 状態**: 手順1 で洗い出した状態（Initial / Loading / Success / Error / Empty）を、それぞれ実際に出す。モックの応答を切り替えるか、`playwright.md`「状態のトリガと観察」の方法を使う。どの状態でも表示が崩れず、いま何が起きているか（エラーと空では、次にできることも）が画面から分かれば合格とする。
 - **主要な操作**: 始めから終わりまで、マウスで 1 回、キーボードだけで 1 回通す。どちらでも完了できれば合格とする。実データや外部のサービスに影響する操作の扱いは、`playwright.md`「状態のトリガと観察」に従う。
 - **機能設計との一致**（機能設計がある場合）: 画面の役割と移り方が「画面構成・遷移」と、幅ごとの並びと挙動が「レスポンシブ挙動」と合っていれば合格とする。
-- **日本語の画面**: `japanese.md`「確かめ方」の項目をすべて見る。問題になるものが残っていなければ合格とする。
+- **AI が作る UI の兆候**: `anti-patterns.md`「AI生成UI品質ゲート」を読み、今回作った所を、画像とコードで見比べる。項目に当たるものが無ければ合格とする。手順2 で理由を説明して選んだものは、当たるものに数えず、理由を報告に書く。
+- **日本語の画面**: `japanese.md`「確かめ方」を読み、その項目をすべて見る。問題になるものが残っていなければ合格とする。
 
 ### 5. 実装結果の提示
 
@@ -88,6 +109,7 @@ DESIGN.md（無ければ reference）の基準に沿って実装する。各観�
 - DESIGN.md の基準に対し新しい値を持ち込んだ箇所があれば明示する（値の確定は `/init-design`、色は `/recolor-ui` へ誘導）。
 - 範囲外として残した作業があれば明示する。
 - 検証結果を示す。画面で見ていない項目は「未検証」と書く。
+- 検証まで終わったら、設計と、保存した計画の「状態」を書き換える（`change-gate.md`「フロー」。設計の一部だけを実装したときの書き方も、そこにある）。設計に「元の指摘」があれば、直したものの、レポートの「状態」も書き換える（同「レポートの引き継ぎ」）。
 
 ## 出力フォーマット
 

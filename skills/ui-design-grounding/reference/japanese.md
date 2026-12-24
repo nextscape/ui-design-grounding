@@ -1,21 +1,22 @@
 # Japanese UI Reference
 
-## 目次
-- このドキュメントの役割
-- 言語の指定と書体
-- 字間と約物
-- 折り返し
-- 数字・日付・金額
-- 入力欄
-- 並べ替えと検索
-- 文体と表記
-- 確かめ方
-- このreferenceの使い方
+## 要点
 
-## このドキュメントの役割
-日本語の画面に固有の**判断基準**。英語の画面を前提にした CSS・部品・文例は、そのまま使うと崩れる。負の `letter-spacing`、イタリック、大文字化、`ch` での行長は、和文では読みにくくなるか、効かない。欧文だけに当てるときは `:lang(en)` で分ける。
-
-行長・行の高さ・文字の大きさは `typography.md`、文言の型（ボタン、エラー、空の状態）は `wording.md`、`autocomplete` の値の一覧は `accessibility.md`「入力の支援」が持つので、ここには書かない。ブラウザの対応状況は、2026年12月のもの。
+- **言語**: `<html lang="ja">`（`ja-JP` も可）が無ければ問題。外国語の文には、その言語の `lang` を付ける → 「`lang`」
+- **書体**: 和文の書体の名前が無い（端末まかせ）、ボタンや入力欄だけ別の書体になるのは問題。和文は 1 ファイルのまま配らず、`unicode-range` で分ける → 「書体の選び方」
+- **太さ**: 読み込んだ太さだけを使う。400 と 700 の書体では、500 は 400、600 は 700 で表示され、差が出ない → 「書体の選び方」
+- **英文向けの指定**: 和文に、斜体・大文字化・`ch` の行長を当てない（読みにくいか、効かない）。欧文だけなら `:lang(en)` で分ける。強調は太字 → 「強調」
+- **字間**: 本文は 0、広げても 0.02em まで。負の値は問題。大きな見出しは、空いて見えるときだけ `palt` で詰める。英数字との間に半角スペースを打たない → 「字間と約物」
+- **折り返し**: 見出しが語の途中で折れる、最後の 1〜2 文字だけが次の行に残る、行の頭に「ー」や小さい字が来る、ボタンや表の見出しが 1〜2 文字ずつ折れるのは問題。`break-all` と `<br>` で直さない（`auto-phrase` は Chrome と Edge だけ。2026年12月） → 「折り返し」
+- **行の高さ**: 2 行以上で、本文 1.7 倍、20px 以上の見出し 1.4 倍に届かなければ候補。1.6 以上の本文と、管理画面の高密度の表（1.2〜1.3）は問題にしない。行長と文字の大きさは `typography.md` → 「確かめ方」
+- **数と日付**: 3 桁ごとにコンマ。金額は「1,280円」か「¥1,280」に統一。日付は、文の中では 2026年12月24日、表の中では 2026/12/24。締め切りは時刻まで書き、「24:00」「0:00」は避ける → 「数字・日付・金額」
+- **全角の入力**: 全角・半角・ハイフンは、利用者に直させない。受け取って `change` で直す（`input` のたびに直さない）。エラーの出し方は `interaction.md` → 「全角・半角を直す」
+- **欄の作り**: 番号の `type="number"`、黙って切る `maxlength`、カレンダーだけの生年月日は問題。氏名は 1 欄が基本で、文字の種類を検査せず、漢字に `normalize()` を使わない。`autocomplete` は `accessibility.md`「入力の支援」 → 「入力欄」
+- **変換中の Enter**: `keydown` で受け、`isComposing` か `keyCode === 229` なら何もしない。`keyup` で受けるのは問題。`<form>` の標準の送信はそのままでよい → 「変換中の Enter」
+- **並びと検索**: 五十音順は、読みの列で並べる。カタカナの語が、ひらがなと半角カナでも見つかる → 「並べ替えと検索」
+- **文体**: 文は敬体、見出しと項目名は名詞止め（確認ダイアログのタイトルは問いかけ）。ボタンは「変更を保存」か「変更を保存する」の形にそろえる。「させていただきます」「あなたの」は使わない → 「文体と表記」
+- **表記**: 語の終わりの長音、全角の（）、「〜」、「3か所」の書き方が混ざれば問題 → 「文体と表記」
+- **調べ方**: 320px と 1280px で `() => uiJapanese()` を流し、候補を画像と見比べる → 「確かめ方」
 
 ## 言語の指定と書体
 
@@ -187,52 +188,7 @@ const searchKey = (s) => s.normalize('NFKC').toLowerCase()           // 全角�
 
 ## 確かめ方
 
-320px と 1280px のそれぞれで、次の関数を `browser_evaluate` に渡す（2 回目を短く呼ぶ方法は、`playwright.md`「一括監査スイープ（1往復で候補を回収）」にある）。返るのは候補（`n` は件数、`ex` は例）なので、画像と見比べて決める。
-
-```js
-() => {
-  const css = getComputedStyle, JA = /[\p{scx=Hira}\p{scx=Kana}\p{scx=Han}]/u, groups = [];
-  const out = { lang: document.documentElement.lang, fonts: {}, loaded: [...new Set([...document.fonts].filter(f => f.status === 'loaded').map(f => f.weight + ' ' + f.family))], spacing: {}, slanted: {}, leading: {}, wraps: {} };
-  const add = (kind, key, ex) => { const g = out[kind][key] ??= { n: 0, ex: [] }; if (g.n++ < 4) g.ex.push(ex); };
-  const walker = document.createTreeWalker(document.body, 5);   // 要素と文字を、書かれた順にたどる
-  for (let n, last; (n = walker.nextNode());) {
-    if (n.nodeType === 1) { if (n.localName === 'br') last = null; continue; }
-    const el = n.parentElement, s = css(el), space = parseFloat(s.letterSpacing), ex = el.localName + ' ' + n.data.trim().slice(0, 20);
-    if (!n.data.trim() || el.closest('svg, rt, rp') || !el.checkVisibility({ visibilityProperty: true })) continue;
-    let box = el; while (/^(inline|contents|ruby)$/.test(css(box).display)) box = box.parentElement;
-    if (box === last) groups.at(-1).nodes.push(n); else groups.push({ box: last = box, nodes: [n] });
-    if (!JA.test(n.data)) continue;
-    add('fonts', s.fontWeight + ' ' + s.fontFamily, ex);
-    if (/-all/.test(s.wordBreak)) add('wraps', 'word-break: ' + s.wordBreak, ex);
-    if (space) add('spacing', +(space / parseFloat(s.fontSize)).toFixed(3) + 'em', ex);
-    if (s.fontStyle !== 'normal') add('slanted', el.localName, ex);
-  }
-  for (const { box, nodes } of groups) {   // 1 文字ずつ位置を測り、行に分ける
-    const s = css(box), r = box.getBoundingClientRect(), range = new Range(), lines = []; let last = { top: 1e9, bottom: -1e9, height: 0 };
-    if (r.width < 2 || r.height < 2 || s.writingMode !== 'horizontal-tb') continue;   // 読み上げ専用の箱と縦書き
-    for (const n of nodes) for (let i = 0, ch; i < n.length; i += ch.length) {
-      ch = String.fromCodePoint(n.data.codePointAt(i)); range.setStart(n, i); range.setEnd(n, i + ch.length);
-      const c = range.getBoundingClientRect(); if (!c.width || !ch.trim()) continue;
-      if (Math.min(c.bottom, last.bottom) - Math.max(c.top, last.top) < Math.min(c.height, last.height) / 2) lines.push([]);
-      lines.at(-1).push(ch); last = c;
-    }
-    const text = lines.map(l => l.join('')).join('⏎'), end = lines.length - 1, tag = box.localName + ' ';
-    if (end < 1 || !JA.test(text)) continue;
-    const size = parseFloat(s.fontSize), ratio = +(parseFloat(s.lineHeight) / size).toFixed(2), head = text.match(/.{0,6}⏎[ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ].{0,6}/);
-    if (!(ratio >= (size < 20 ? 1.7 : 1.4))) add('leading', `${size}px × ${ratio || 'normal'}`, tag + text.slice(0, 20));
-    if (lines.some((l, i) => i < end && l.length < 3)) add('wraps', '1〜2 文字で折れている', tag + text.slice(0, 30));
-    else if (text.length < 45 && lines[end].length < 3) add('wraps', '最後の行が 1〜2 文字', tag + text.slice(-20));
-    if (head) add('wraps', '行の頭に「ー」か小さい字', tag + head[0]);
-  }
-  for (const e of document.querySelectorAll('input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, textarea')) if (e.checkVisibility()) add('fonts', css(e).fontWeight + ' ' + css(e).fontFamily, e.localName + ' ' + (e.labels?.[0]?.innerText || e.name || e.id).trim().slice(0, 20));
-  out.fields = [...document.querySelectorAll('input, textarea')].filter(e => /number|date/.test(e.type) || e.maxLength >= 0 || e.pattern)
-    .map(e => [(e.labels?.[0]?.innerText || e.name || e.id).trim(), ...['type', 'maxlength', 'pattern'].filter(a => e.hasAttribute(a)).map(a => `${a}=${e.getAttribute(a)}`)].join(' '));
-  const all = [document.body.innerText, ...[...document.querySelectorAll('[placeholder]')].map(e => e.placeholder)].join('\n'), kata = new Set(all.match(/[ァ-ヴー]{2,}/g));
-  out.notation = [...new Map((all.match(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}\/\d{1,2}(\/\d{4})?|((令和|平成|昭和)?\d{1,4}年)?\d{1,2}月\d{1,2}日([（(].[)）])?|\d{1,2}:\d\d|[¥￥]\s?[\d,]+|[\d,]+\s?円|\d+\s?[ヶケカヵか][月所]|(?<![\d,.:/-])\d{5,}(?![\d,-])|[０-９Ａ-Ｚａ-ｚ｡-ﾟ]+|[〜～]/g) ?? []).map(t => [t.replace(/\d/g, '0'), t])).values()].slice(0, 40);
-  out.longVowel = [...kata].filter(w => kata.has(w + 'ー'));
-  return out;
-}
-```
+320px と 1280px のそれぞれで、`() => uiJapanese()` を `browser_evaluate` に渡す（仕込み方は `ui-checks.md`「使い方」）。返るのは候補（`n` は件数、`ex` は例）なので、画像と見比べて決める。
 
 | キー | 問題になるもの |
 |---|---|
@@ -253,22 +209,5 @@ const searchKey = (s) => s.normalize('NFKC').toLowerCase()           // 全角�
 - **氏名**：1 文字の姓、英字の長い名前（ミドルネームを含む）、髙・﨑・𠮷・U+FA19 を含む名前を入れる。保存した後も、同じ字のまま、崩れずに表示される。姓と名の欄が分かれているなら、片方を空にしても進める
 - **変換中の Enter**：Enter で動く欄にフォーカスを当て、`() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true }))` を流す（Safari で変換を確定する Enter と同じ形）。送信や検索が始まらない。実データを送る画面では流さず、コードだけで確かめる。`keyup` の処理は、この方法では見つからない
 - **一覧と検索**：並びが読みの順になっている。カタカナで登録した語が、ひらがなと半角カナで見つかる
-- **文章**：画面の文を読み、「数字・日付・金額」「文体と表記」と違う所、敬体と常体が混ざる所、和文と英数字の間に打った半角スペースを拾う。「以上」「まで」などの文言が、実際の条件と合っている。外国語の文に `lang` が付いている
+- **文章**：画面の文を読み、「数字・日付・金額」「文体と表記」と違う所、敬体と常体が混ざる所、和文と英数字の間に打った半角スペースを拾う（半角スペースは、画面全体でそろっていて、DESIGN.md の書き方とも同じなら、挙げない）。「以上」「まで」などの文言が、実際の条件と合っている。外国語の文に `lang` が付いている
 - **コード**：次を探し、この文書のとおりかを見る。`Enter`・`.enter`・`keyCode`（`keydown` で受け、変換中を除いているか。`keydown` の `keyCode === 13` だけの判定は、確定の Enter では動かないので問題ない）、`半角`・`全角`・`ハイフン`（形式を利用者に直させる文言が残っていないか）、`normalize(`（氏名の漢字に使っていないか、`input` や React の `onChange` で書き換えていないか）、`sort(`（漢字のまま並べていないか）、`toLocale` と `Intl`（`ja-JP` があるか、サーバーで動くなら `timeZone` もあるか）、`@font-face`（和文を 1 ファイルのまま配っていないか）
-
-## このreferenceの使い方
-以下のコマンドスキルから参照される:
-- `init-design` — 日本語の画面の書体・字間・文体を決めるときに参照
-- `implement-ui` — 日本語の画面を作るときの書体・折り返し・入力欄の実装に参照
-- `typeset-ui` — 和文の書体・字間・折り返しの調整に参照
-- `clarify-ui` — 文体・表記・数字と日付の書き方に参照
-- `adapt-ui` — 狭い幅での見出しと短いラベルの折れ方の確認に参照
-- `guard-ui` — 全角の入力、変換中の Enter、長い氏名や旧字体、並べ替えと検索の確認に参照
-- `audit-ui` — 日本語の画面の監査時に「確かめ方」を参照
-- `polish-ui` — 日本語の画面の仕上げの点検時に「確かめ方」を参照
-
-**関連リファレンス:**
-- `typography.md` — 行長・行の高さ・文字の大きさ
-- `wording.md` — 文言の型と用語辞書
-- `accessibility.md` — `autocomplete` の値と入力の支援
-- `interaction.md` — 入力欄の状態とエラーの出し方

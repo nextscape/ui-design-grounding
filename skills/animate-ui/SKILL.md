@@ -12,16 +12,21 @@ argument-hint: "[対象 (画面、コンポーネント、機能...)]"
 ui-design-grounding スキルを呼び出し、以下のリファレンスを読み込む:
 
 - `ui-design-grounding/reference/motion-design.md`
-- `ui-design-grounding/reference/interaction.md`
-- `ui-design-grounding/reference/accessibility.md`
 - `ui-design-grounding/reference/design-md-gate.md`
 - `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
+- `ui-design-grounding/reference/interaction.md`
+- `ui-design-grounding/reference/accessibility.md`
 
 ## 手順
 
 ### 0. 基準の確認（DESIGN.md 前段ゲート）
 
 `design-md-gate.md` の **前段ゲート** を実施する。DESIGN.md があれば、front matter の `motion`（動きの時間とイージング）と本文の `## Motion & Micro-interaction`（何を動かし、何を動かさないか）を最初の基準として読み込み（リファレンスより優先）、なければ未整備として扱い `/init-design` を提案する。基準なしに「問題なし」と判断しない。
+
+続けて、`change-gate.md`「レポートの引き継ぎ」「途中の計画を続ける」に従い、過去の評価レポートにある自分あての指摘を診断の候補に加え、途中で止まった計画が無いかも確かめる。
 
 ### 1. 動きの診断
 
@@ -34,7 +39,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 いまある動きの問題も挙げる:
 
-- レイアウトを動かすプロパティのアニメーション（`playwright.md` の一括監査スイープの `layoutAnim`）
+- レイアウトを動かすプロパティのアニメーション（画面を開けるなら、`() => uiSweep()` の `layoutAnim` に出る。仕込み方は `ui-checks.md`「使い方」）
 - `prefers-reduced-motion` への未対応
 - DESIGN.md の `motion` と違う時間・イージング。`motion` が無ければ、`motion-design.md`「デュレーション体系」より長い時間、`ease` のままのイージング、バウンス
 
@@ -51,9 +56,9 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 ### 2.5 変更承認ゲート
 
-`change-gate.md` に従い、ここまでの診断と手順2の設計を改善提案（変更点・対象・規模判定）としてユーザーに提示し、承認を得てから次の手順に進む。規模が小なら実装計画を会話内で示して承認を得る。大なら設計（`.design/specs/`）と実装計画（`.design/plans/`）をそれぞれ保存して承認を得る。以降の手順は承認された項目だけを実施する。
+`change-gate.md` に従い、ここまでの診断を改善提案としてユーザーに示し、承認を得てから次の手順に進む（小規模は会話内の実装計画、大規模は設計と実装計画の保存も要る）。以降は、承認された項目だけを行う。第1層から承認済みの実装計画を受け取っているときは、このゲートを省略し、割り当てられた範囲だけを行う。範囲の外の変更が必要になったら、手を止めて差分を提案する。
 
-第1層（`refine-ui` / `implement-ui`）から承認済みの実装計画を受け取っている場合は、このゲートを省略し、計画のうち自分に割り当てられたタスクの範囲だけを実施する。範囲外の変更が必要になったら手を止め、差分を提案する。
+提案には、手順2 で決めた設計も含める。
 
 ### 3. カテゴリ別に実装
 
@@ -95,30 +100,15 @@ motion-design.md の体系:
 
 `change-gate.md` の**検証**に従い、変更の前と後を同じ条件で比べて報告する。このスキルで特に見るもの:
 
-- **時間とイージング**: 下の関数を流してから操作し、`() => [...motionLog]` で読む。どの動きも時間・遅れ・イージングが計画どおりで、`ease`（指定し忘れたときの既定値）の行が無ければ合格（既定が `ease` の `::view-transition-*` の行と、DESIGN.md の `motion` に `ease` と書いてある動きは除く）
+- **時間とイージング**: `() => uiMotion()` を流してから操作し、`() => [...motionLog]` で読む。どの動きも時間・遅れ・イージングが計画どおりで、`ease`（指定し忘れたときの既定値）の行が無ければ合格（既定が `ease` の `::view-transition-*` の行と、DESIGN.md の `motion` に `ease` と書いてある動きは除く）
 - **動かすプロパティ**（60fps 性能）: 記録にあるのが `transform`（`translate`・`scale`・`rotate` も同じ扱い）と `opacity` だけで、スイープの `layoutAnim` に新しい行が無ければ合格。例外は、高さの開閉の `grid-template-rows`（一緒に切り替える `visibility` も可）、小さい要素の状態変化での色・背景色・影、View Transitions でブラウザが作る `::view-transition-*` の行
-- **`prefers-reduced-motion`**（必須）: `browser_emulate_media` の `reducedMotion: "reduce"` でページを開き直し、関数を流して同じ操作をする。移動・拡縮・回転・高さの開閉の行が消えるか `0.01ms` になり、クロスフェード（`opacity` だけの行）と処理中の表示（`Infinity回` の行）が元の時間で残れば合格
+- **`prefers-reduced-motion`**（必須）: `browser_emulate_media` の `reducedMotion: "reduce"` でページを開き直し、`() => uiMotion()` をもう一度流して、同じ操作をする。移動・拡縮・回転・高さの開閉の行が消えるか `0.01ms` になり、クロスフェード（`opacity` だけの行）と処理中の表示（`Infinity回` の行）が元の時間で残れば合格
 - **続けて操作したとき**: 動きが終わる前に、同じ操作をもう一度行う（`browser_click` の `doubleClick: true` など）。2 回目もすぐ効き、最後の操作の結果だけが残れば合格。開閉なら元の状態に戻り、同じ通知なら積み重ならない
 - **目的と量**: 記録に出た動きに、目的（操作への応答・状態の変化・要素の関係・注目）を 1 つずつ書く。書けない動きが無く、1 回の操作や表示で画面のあちこちが同時に動かなければ合格
 
-動きを記録する関数（`browser_evaluate` にそのまま渡す）。短い動きは、操作のあとに `document.getAnimations()` を読んでも、もう終わっている。そのため、先に流しておき、動いたものを画面の更新ごとに書き留める。ページを開き直したら、もう一度流す。
+`uiMotion()` は、動いたものを画面の更新ごとに書き留める。短い動きは、操作のあとに `document.getAnimations()` を読んでも、もう終わっているので、必ず操作の前に流す。ページを開き直したら、もう一度流す。
 
-```js
-() => {
-  const log = window.motionLog = new Set();
-  (function watch() {
-    for (const { effect: e } of document.getAnimations()) {
-      const t = e.getTiming(), frames = e.getKeyframes(), el = e.target;
-      const name = [el.localName + (el.id && '#' + el.id), ...el.classList].slice(0, 3).join('.') + (e.pseudoElement || '');
-      const props = new Set(frames.flatMap(Object.keys).filter(k => !/^(offset|computedOffset|easing|composite)$/.test(k)));
-      log.add(`${name} | ${[...props]} | ${t.duration}ms 遅れ${t.delay}ms ${t.iterations}回 | ${t.easing === 'linear' ? frames[0].easing : t.easing}`);
-    }
-    requestAnimationFrame(watch);
-  })();
-}
-```
-
-1 行は `dialog | transform | 250ms 遅れ0ms 1回 | cubic-bezier(0.25, 1, 0.5, 1)` の形（要素、プロパティ、時間・遅れ・回数、イージング）。JS が 1 コマずつ値を書き換える動きは記録に出ないので、コードの値を読む。
+記録の 1 行は `dialog | transform | 250ms 遅れ0ms 1回 | cubic-bezier(0.25, 1, 0.5, 1)` の形（要素、プロパティ、時間・遅れ・回数、イージング）。JS が 1 コマずつ値を書き換える動きは記録に出ないので、コードの値を読む。
 
 ## DESIGN.md 後段ゲート
 

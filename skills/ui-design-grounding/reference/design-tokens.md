@@ -1,7 +1,20 @@
 # Design Tokens Reference
 
-## このドキュメントの目的
-デザイントークンを導入・運用する際の判断基準とパターンを提供する。文脈・制約・目的と合わせて参照する。
+## 要点
+
+- **2 層**: 値は primitive に 1 度だけ書き、semantic はそれを参照する。画面では semantic を使う → 「Primitive Tokens（値の集合）」「Semantic Tokens（意味・役割）」
+- **生の値の見分け方**: 部品の CSS に、色や余白の直書きか、primitive の変数（`--color-green-700` など）が出てくれば、置き換えの候補。部品が見るのは役割の変数だけ → 「CSS 変数への変換」
+- **役割の名前**: Material 3 系（`primary` / `on-primary` / `surface` / `on-surface` / `outline` / `error` など）を使う。持ち主はこの文書。足りない役割の拡張（`success` など）と色の選び方は `color-system.md`、書式は `design-md-spec.md` → 「Semantic Tokens（意味・役割）」「命名規則」
+- **component トークン**: semantic で表せない新しい値が要るときだけ作る。DESIGN.md の `components` は、どの semantic を使うかを書く所で、これとは別 → 「Component Tokens（特定コンポーネント専用）」
+- **作る数**: 使うものだけを定義する。hover・active・disabled も、必要な場合だけ足す → 「命名規則」
+- **文字のレベル**: `headline-*` / `body-*` / `label-*`。公式の目安は 9〜15、小規模なら 3〜6。レベルは役割の数で、文字の大きさは5段階まで → 「命名規則」
+- **動きの名前**: 速さではなく目的で付ける（`state-change`、`surface-enter`、`surface-exit`） → 「命名規則」
+- **明暗**: 役割ごとに 1つの変数にし、`light-dark()` でまとめる。手動の切り替えは `color-scheme` を変えるだけ。`light-dark()` を使えない環境だけ、上書きのブロックを書く → 「CSS 変数への変換」「プレーンCSS / SCSS への落とし込み（基本パターン）」
+- **変数の形**: `--color-primary`、`--text-body-md`（`rem`）、`--leading-body-md`（単位なし）、`--radius-lg`、`--spacing-lg`。公式 CLI の `export` の出力は、そのまま使わない → 「CSS 変数への変換」
+- **書体名**: 引用符で囲む。`M PLUS 1p` のように数字で始まる語があると、囲まなければ指定ごと無効になる → 「CSS 変数への変換」
+- **置き換えの順**: トークンを足す（見た目は変えない）→ 余白 → ボーダー → 背景 → テキスト → 状態色。同じ値でも同じ意味とは限らないので、意味で選ぶ → 「段階導入（壊さない移行）」
+- **始めるとき**: 小さな組から始める。デザインシステムの範囲と部品の設計は `design-system.md` → 「最小トークンセット（導入初期の例）」
+- ほかの節: 「デザイントークンとは」「Tailwind への落とし込み（基本パターン）」
 
 ## デザイントークンとは
 UIの見た目（色・余白・フォント・角丸など）を「値」ではなく「意味（役割）」で管理する仕組み。目的：
@@ -132,23 +145,3 @@ UIの見た目（色・余白・フォント・角丸など）を「値」では
   - body-md / label-sm / headline-lg
 - motion:
   - state-change（動きを決めないなら、`motion` を書かずに DESIGN.md の `omitted` へ理由を書く）
-
-## このreferenceの使い方
-
-以下のコマンドスキルから参照される:
-- `audit-ui` — 技術品質監査のテーミング（トークン使用率）評価時に参照
-- `init-design` — DESIGN.md 生成時のトークン設計方針に参照
-- `extract-ui` — コンポーネント・トークン抽出時の命名・構造設計に参照
-- `implement-ui` — UI実装時のトークン実装方針に参照
-- `design-ui` — UI設計時のトークン体系検討に参照
-- `scan-ui` — 取得した値をトークンに整理する際に参照
-- `recolor-ui` — 再配色時の primitive と semantic の扱いに参照
-- `polish-ui` — 仕上げの点検時のトークン準拠の確認に参照
-- `animate-ui` — 動きのトークンを CSS で使うときの変数の形に参照
-
-**関連リファレンス:**
-- `color-system.md` — 色のセマンティックトークン設計・ダークモード対応
-- `design-system.md` — デザインシステム全体の構成とトークンの位置づけ
-- `design-md-spec.md` — DESIGN.md における2層トークンの具体的な書式
-- `spatial-layout.md` — スペーシングトークンのグリッドシステムとの連携
-- `motion-design.md` — 動きのトークンに入れる時間と加減速の選び方

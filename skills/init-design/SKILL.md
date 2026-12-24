@@ -11,11 +11,11 @@ argument-hint: "[プロダクト情報、既存デザイン、ブランド方針
 
 プロジェクトルートに **DESIGN.md** を作成・メンテナンスする。
 
-DESIGN.md は「リポジトリの視覚的アイデンティティの憲法」であり、AI コーディングエージェント（Claude Code, Cursor, Copilot 等）がスキル呼び出しなしで自動参照できるデザインシステム文書である。**google-labs-code/design.md** フォーマット（`version: alpha`）に準拠する。
+DESIGN.md は「リポジトリの視覚的アイデンティティの憲法」であり、色・文字・余白などの値と、その使い方の指針を 1 枚にまとめたデザインシステム文書である。**google-labs-code/design.md** フォーマット（`version: alpha`）に準拠する。
 
 **DESIGN.md の価値**:
-- **ツール横断**: 特定の AI ツールに依存しない（Markdown 1枚でどのエージェントも参照可能）
-- **自動参照**: プロジェクトルートに置くだけでエージェントが読み込む
+- **ツール横断**: 特定の AI ツールに依存しない（Markdown 1枚なので、どのエージェントでも読める）
+- **作業の前に読まれる**: このプラグインのスキルは、作業の前に DESIGN.md を必ず読む（前段ゲート）。スキルを使わない作業でも読ませるには、プロジェクトの指示ファイル（`CLAUDE.md` / `AGENTS.md`）に一文を足す（Step 7）。ルートに置いただけでは、自動では読まれない
 - **プロンプト削減**: デザイン指示を毎回書く必要がなくなる
 - **一元管理**: トークンの正規値を1ファイルに集約、Git で履歴追跡可能
 
@@ -29,15 +29,19 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 - `ui-design-grounding/reference/design-md-spec.md`
 - `ui-design-grounding/reference/interview.md`
-- `ui-design-grounding/reference/design-system.md`
-- `ui-design-grounding/reference/design-tokens.md`
+- `ui-design-grounding/reference/change-gate.md`
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
+
 - `ui-design-grounding/reference/color-system.md`
+- `ui-design-grounding/reference/design-tokens.md`
 - `ui-design-grounding/reference/typography.md`
 - `ui-design-grounding/reference/spatial-layout.md`
 - `ui-design-grounding/reference/interaction.md`
 - `ui-design-grounding/reference/responsive-design.md`
+- `ui-design-grounding/reference/design-system.md`
 - `ui-design-grounding/reference/anti-patterns.md`
-- `ui-design-grounding/reference/change-gate.md`
+- `ui-design-grounding/reference/ui-checks.md`
 
 ## 動作モード
 
@@ -45,20 +49,22 @@ DESIGN.md の有無で分岐する:
 
 - **A. 新規作成** — DESIGN.md が存在しない。入力収集 → 既存コード分析 → 生成（CSS やトークンがそろっていれば C）。
 - **B. 更新** — 既存 DESIGN.md を読み込み、差分更新。front matter のトークンと本文の整合を保つ。
-  - **ダークの配色を足すとき**（`audit-ui` の「ダークの配色が無い」という指摘など）: 値が変わる役割を `colors.light` と `colors.dark` に同じ役割名で分け、どちらも primitive への参照で書く（足りない段は primitive に足す。暗い側の色の選び方は `color-system.md`「ダークモード設計」）。`{colors.primary}` を指していた component は、`{colors.light.primary}` に直す。明暗のどちらも、文字は 4.5:1 以上、入力欄の枠は 3:1 以上にする（比は `color-system.md`「コントラスト比と OKLCH への変換」の関数で計算する）。DESIGN.md を直しただけでは画面は変わらないので、実装側の変数は `/recolor-ui` で合わせる。
+  - **ダークの配色を足すとき**（`audit-ui` の「ダークの配色が無い」という指摘など）: 値が変わる役割を `colors.light` と `colors.dark` に同じ役割名で分け、どちらも primitive への参照で書く（足りない段は primitive に足す。暗い側の色は、`color-system.md`「ダークモード設計」を読んで選ぶ）。`{colors.primary}` を指していた component は、`{colors.light.primary}` に直す。明暗のどちらも、文字は 4.5:1 以上、入力欄の枠は 3:1 以上にする（比は `uiColor()` で計算する。Step 6）。DESIGN.md を直しただけでは画面は変わらないので、実装側の変数は `/recolor-ui` で合わせる。
   - **今の書式と違う DESIGN.md を更新するとき**: `design-md-spec.md` の書式に合わせる変更も差分に含める。
     - 最後にある `## Motion` は、Shapes の後の `## Motion & Micro-interaction` へ移し、時間と加減速を front matter の `motion` に書く
     - 値の後ろの `/* TODO: 確定待ち */` は、`# TODO: 確定待ち` に直す（`/* */` は YAML の構文エラーになり、トークンが 1 つも読まれない）
     - `rounded` の `DEFAULT` は、`md` などの段の名前に変え、参照も直す
-- **C. 抽出（リバース生成）** — 既存 CSS / トークン / コンポーネントを分析し、値を front matter に、根拠を本文に起こす。
+- **C. 抽出（リバース生成）** — 既存 CSS / トークン / コンポーネントを分析し、値を front matter に、根拠を本文に起こす。手順は A と同じで、Step 2 で読み取った値をそのまま使う。
 - **D. スリム化（重複統合）** — 更新の積み重ねで重複・冗長が溜まった DESIGN.md を、既存値を統合して整理する。**情報量は減らさず冗長だけ削る**。大規模化していれば `tokens.css` / `tokens.json` への外出しを提案する。
+
+どのモードでも、始める前に、`change-gate.md`「レポートの引き継ぎ」に従い、過去の評価レポートにある自分あての指摘（DESIGN.md が無い、定義が足りない、ダークの配色が無いなど）を、今回の作業に加える。書き込んだら、その指摘の「状態」を書き換える。
 
 どのモードでも、書き込む前に次の 2 つを済ませる。
 
 1. できた内容を、一時フォルダに `DESIGN.md` の名前で書き出し、Step 6 の検証（lint）に通して直す。B と D では、今の DESIGN.md も先に通し、もとからある誤りを差分に含める
-2. 直し終えた内容を示し、`change-gate.md` に従ってユーザーの承認を得る。更新なら変更差分（どのトークン・節をどう変えるか）、新規なら主な値と、推奨で埋めた項目を示す
+2. 直し終えた内容を示し、`change-gate.md` に従ってユーザーの承認を得る。更新なら変更差分（どのトークン・節をどう変えるか）、新規なら主な値と、推奨で埋めた項目を示す。承認はこの 1 回でよい（規模の判定と実装計画は要らない）
 
-## 手順（新規作成）
+## 手順（A と C）
 
 ### Step 1: 抽出確度の判定とヒアリング
 
@@ -84,6 +90,9 @@ DESIGN.md の有無で分岐する:
 - コンポーネント実装 — ボタン、カード、入力等のスタイルパターン
 - 画面の文言 — 文体（敬体・常体）、ボタンの言い回し、用語、数字と日付の書き方
 - package.json — フォント依存、UI フレームワーク
+- 画面 — 開けるなら、明暗の両方を 1 回ずつ画像で見る（直接書かれた色が、暗い配色で読めなくなっていることなどは、コードだけでは気づきにくい）
+
+**コードの中の食い違い**（同じ役割なのに値が違う、明暗の片方にしか定義が無い、変数があるのに値を直接書いている）は、いちばん多く使われている値を採る案にし、Step 3 で確かめる。採らなかった値は、結果の「コードと違う値」に書く。
 
 ### Step 3: 共通理解の確認
 
@@ -91,10 +100,10 @@ DESIGN.md の有無で分岐する:
 
 ### Step 4: front matter（トークン）の構築
 
-抽出・決定した値を `colors` / `typography` / `rounded` / `spacing` / `motion` / `components` に落とす。値の書き方は `design-md-spec.md`「YAML front matter」、名前の付け方は `design-tokens.md`「命名規則」に従う。
-- `colors`: **primitive → semantic の2層**で構成する。primitive（`blue-400` 等のパレット）を literal で定義し、semantic（`primary` `on-primary` `surface` `on-surface` …）は `{colors.blue-400}` のように **primitive を `{}` 参照**する（値の重複なし＝単一情報源）。参照先は leaf の primitive とし `colors` グループ自体は指さない。primary は最低限必須、Material 3 系命名で on-color ペアを揃える。ダークモードがあれば、値が変わる役割を `light` と `dark` の両方に同じ役割名で置く
-- `typography`: 使うレベルだけ（公式の目安は 9〜15。小規模なら 3〜6 で足りる）。日本語の画面なら `ui-design-grounding/reference/japanese.md` を読み、書体（代わりの書体を含む）をここで、文体・数字・日付の書き方を Step 5 で、それに合わせる
-- `motion`: 押した反応の `state-change` と、出し入れする要素があれば `surface-enter` / `surface-exit`。既存コードの値を使い、無ければ `ui-design-grounding/reference/motion-design.md` を読み、「デュレーション体系」の範囲から選ぶ
+抽出・決定した値を `colors` / `typography` / `rounded` / `spacing` / `motion` / `components` に落とす。値の書き方は `design-md-spec.md`「YAML front matter」、名前の付け方は `design-tokens.md`「命名規則」を読み、それに従う。既存コードに値が無く、ここで選ぶ分類は、値の決め方の節も読む: 色は `color-system.md`「色の構造（レイヤーと役割）」「色域（sRGB に収める）」（ダークモードを作るなら「ダークモード設計」も）、文字は `typography.md`「モジュラースケール」「可読性」「フォント選定」、余白は `spatial-layout.md`「スペーシングスケール」。
+- `colors`: **primitive → semantic の2層**で構成する。primitive（`blue-400` 等のパレット）を literal で定義し、semantic（`primary` `on-primary` `surface` `on-surface` …）は `{colors.blue-400}` のように **primitive を `{}` 参照**する（値の重複なし＝単一情報源）。参照先は leaf の primitive とし `colors` グループ自体は指さない。primary は最低限必須、Material 3 系命名で、面に塗る色には on-color の組を付ける（文字や線にだけ使う色には要らない）。既存の変数名が役割名と違うときは、変数名を変えず、対応（`--color-ink` = `on-surface` など）を本文に 1 行で書く。ダークモードがあれば、値が変わる役割を `light` と `dark` の両方に同じ役割名で置く。値を決めたら、文字と面、入力欄の枠と面の比を `uiColor()` で計算する（Step 6）。届かない組は、ここで選んだ値なら直し、既存の値なら、勝手に変えずに直す案を添えて示す。DESIGN.md には、承認された値を書く（直した値が承認されたら、実装は `/recolor-ui` で合わせる）
+- `typography`: 使うレベルだけ（公式の目安は 9〜15。小規模なら 3〜6 で足りる）。既存の大きさが 5 段階を超えていれば、まとめる案を推奨として添え、まとめるかを Step 3 で聞く。日本語の画面なら `ui-design-grounding/reference/japanese.md` を読み、書体（代わりの書体を含む）をここで、文体・数字・日付の書き方を Step 5 で、それに合わせる
+- `motion`: 押した反応の `state-change` と、出し入れする要素があれば `surface-enter` / `surface-exit`。既存コードの値を使い（範囲を外れていれば、そのことを「要確認事項」に書く）、無ければ `ui-design-grounding/reference/motion-design.md` を読み、「デュレーション体系」の範囲から選ぶ
 - `components`: 値は `{参照}` で semantic（必要なら primitive）トークンを指す
 - あえて決めない分類は、`omitted` に理由つきで書く（例: 動きを使わないなら `motion`）
 
@@ -108,6 +117,8 @@ DESIGN.md の有無で分岐する:
 
 `design-md-spec.md`「検証（lint）」に従って公式の CLI に通し、lint では見つからない間違いも確かめる。エラーは直してから結果を示す。CLI を実行できず飛ばしたときは、結果に「公式 lint は未実行」と書く。
 
+コントラスト比は、`ui-checks.md` の `uiColor()` に、調べる組をまとめて渡して計算する（例: `() => uiColor([['#fff', '#767676']])`。仕込み方は `ui-checks.md`「使い方」）。開く画面やブラウザが無くても、同じ節の「ブラウザが無いとき」の方法で計算できる。比を手で計算したり、見た目で推測したりしない。
+
 ### Step 7: ファイル配置
 
 承認を得てから書き込む（「動作モード」の 2）。
@@ -115,15 +126,22 @@ DESIGN.md の有無で分岐する:
 ```
 project-root/
 ├── DESIGN.md          ← 生成したファイル
-├── CLAUDE.md          ← 既存の場合、DESIGN.md 参照の一文を追記（要ユーザー確認）
+├── CLAUDE.md          ← 既存の場合、DESIGN.md を読む指示を一文追記（要ユーザー確認）
+├── AGENTS.md          ← 同上
 └── assets/            ← ロゴ等のバイナリ（必要に応じて）
 ```
 
-CLAUDE.md が存在する場合、追記前にユーザーへ確認した上で以下を加える:
+ルートに置いただけの DESIGN.md は、エージェントに自動では読まれない（`design-md-spec.md`「エージェントに読ませる方法」）。スキルを使わない作業でも読まれるように、プロジェクトの指示ファイル（Claude Code は `CLAUDE.md`、Codex などは `AGENTS.md`）へ、追記前にユーザーへ確認した上で次の一文を加える:
 
 ```markdown
-UI生成・修正時は DESIGN.md の値（front matter のトークンと本文の指針）のみを使用すること。
+UI（画面・コンポーネント・CSS）を作る・直すときは、先に DESIGN.md を読み、その値（front matter のトークン）と本文の指針だけを使うこと。
 ```
+
+- **片方だけあるとき**: ある方に足す
+- **両方あるとき**: 片方がもう一方を取り込んでいれば（`CLAUDE.md` に `@AGENTS.md` と書いてある、シンボリックリンクで同じファイルを指している、など）、取り込まれている側にだけ足す。どちらも取り込んでいなければ、両方に足す
+- **どちらも無いとき**: 作るかをユーザーに聞く。使っているエージェントに合うファイルを作り、上の一文を書く
+- すでに DESIGN.md を読む指示があるファイルには、足さない
+- `CLAUDE.md` に `@DESIGN.md` と書いて取り込む方法は、会話を始めるたびに全文が読み込まれるので、一文を足すほうを勧める
 
 ## 出力例
 
@@ -132,9 +150,9 @@ UI生成・修正時は DESIGN.md の値（front matter のトークンと本文
 ## 出力品質チェックリスト
 
 - [ ] **front matter** が有効な YAML で、`name` を持ち `primary`（`colors` の直下か、`light` と `dark` の両方）が定義されている
-- [ ] `colors` が **primitive（literal パレット）→ semantic（`{}` で primitive を参照）の2層**で、semantic は Material 3 系命名・on-color ペアが揃い、参照先が leaf の primitive になっている
-- [ ] ダークモードがある場合、`light` と `dark` に**同じ役割名**が揃い、明暗のどちらも文字が 4.5:1 以上、入力欄の枠が 3:1 以上ある
-- [ ] `typography` が使うレベルだけで構成され、文字の大きさが5段階以内に収まっている
+- [ ] `colors` が **primitive（literal パレット）→ semantic（`{}` で primitive を参照）の2層**で、semantic は Material 3 系命名で、面に塗る色に on-color の組があり、参照先が leaf の primitive になっている
+- [ ] ダークモードがある場合、`light` と `dark` に**同じ役割名**が揃い、明暗のどちらも文字が 4.5:1 以上、入力欄の枠が 3:1 以上ある（`uiColor()` で計算した値で確かめる）
+- [ ] `typography` が使うレベルだけで構成され、文字の大きさが5段階以内に収まっている（既存の段階を残すと、ユーザーが決めたときを除く）
 - [ ] `motion` に `state-change` がある（動きを決めないなら、`omitted` に理由がある）
 - [ ] `components` の値が可能な範囲で `{参照}` を使い、値の重複がない
 - [ ] 冒頭に **`## Summary`（サマリ層）** があり、全観点の基準を1観点1行・20行以内で一覧している
@@ -152,7 +170,7 @@ UI生成・修正時は DESIGN.md の値（front matter のトークンと本文
 ### 新規作成時
 
 1. 承認を得てから、`DESIGN.md` をプロジェクトルートに作成
-2. CLAUDE.md への参照追記（存在する場合・要確認）
+2. 指示ファイル（`CLAUDE.md` / `AGENTS.md`）への一文の追記（Step 7。要確認）
 3. 生成サマリーを提示:
 
 ```markdown
@@ -168,6 +186,10 @@ UI生成・修正時は DESIGN.md の値（front matter のトークンと本文
 - 本文: N/10 セクション（省いたもの: [名前と理由]）
 - 検証（lint）: [合格 / 残った警告と理由 / 公式 lint は未実行（理由）]
 - 抽出元: [CSS / トークンファイル / Figma / 手動入力]
+- 指示ファイル: [一文を足したファイル / 足していない（理由）]
+
+### コードと違う値
+- [トークン]: コード [値] → DESIGN.md [値]（合わせるスキル: 色は `/recolor-ui`、ほかは `/extract-ui`。無ければ「なし」）
 
 ### 要確認事項
 - [人間の判断が必要な項目]
@@ -202,7 +224,7 @@ UI生成・修正時は DESIGN.md の値（front matter のトークンと本文
 
 ## 注意
 
-- **CLAUDE.md への副作用**: Step 7 の一文の追記は、ユーザーのプロジェクトファイルを変更する操作。追記前にユーザーに確認すること
+- **指示ファイルへの副作用**: Step 7 の `CLAUDE.md` / `AGENTS.md` への追記（無いときの作成も）は、ユーザーのプロジェクトファイルを変更する操作。書く前にユーザーに確認すること
 - DESIGN.md は**たたき台**として生成する。最終判断は人間に委ねる
 - DESIGN.md は「完成させるもの」ではなく、**使われながら育つもの**（仕様自体が `alpha`）
 - 既存のデザイン資産がある場合は**既存値を尊重**し勝手に変更しない。ブランドガイドラインがあればそれを正とする

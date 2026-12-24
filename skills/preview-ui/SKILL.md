@@ -15,10 +15,13 @@ argument-hint: "[対象 DESIGN.md（省略時はプロジェクトルート）]"
 
 ## 準備（MANDATORY PREPARATION）
 
-ui-design-grounding スキルを呼び出し、以下のリファレンスを読み込む:
+ui-design-grounding スキルを呼び出す。
+
+次のリファレンスは、先頭の 40 行（「要点」）だけを読む。直し方や値を決めるときに、要点が指す節を読む:
 
 - `ui-design-grounding/reference/design-md-spec.md`
 - `ui-design-grounding/reference/color-system.md`
+- `ui-design-grounding/reference/ui-checks.md`
 
 ## 機械的転記契約（不変条件）
 
@@ -34,18 +37,18 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 
 ### 1. DESIGN.md の読込・パース
 
-対象 DESIGN.md（引数指定がなければプロジェクトルートの `DESIGN.md`）を読み、front matter を YAML としてパースする。あわせて**本文の各セクション散文**（Summary と、`design-md-spec.md` の10セクション）も抽出する（契約4で該当節へ転記する）。本文の `## Overview` はヘッダ説明にも流用してよい。
+`design-md-spec.md`「YAML front matter」を読んでから、対象 DESIGN.md（引数指定がなければプロジェクトルートの `DESIGN.md`）を開き、front matter を YAML としてパースする。あわせて**本文の各セクション散文**（Summary と10セクション）も抽出する（契約4で該当節へ転記する）。見出しの一覧と、同じセクションとして読む別名は、`design-md-spec.md`「本文 — サマリ層（任意・推奨）＋ 10セクション」で確かめる。本文の `## Overview` はヘッダ説明にも流用してよい。
 
 ### 2. `{}` 参照の解決
 
-`{colors.primary}` `{typography.label-md}` `{rounded.lg}` `{spacing.gutter}` 等の参照を、`design-md-spec.md` の規則に従って実値へ解決する。
+`{colors.primary}` `{typography.label-md}` `{rounded.lg}` `{spacing.gutter}` 等の参照を、手順1 で読んだ `design-md-spec.md` の規則（参照・明暗・画面幅）に従って実値へ解決する。
 
 - semantic → primitive、component → semantic/primitive を辿り、**最終的な literal 値**を得る。
 - 解決できない（参照先が無い／`colors` のような group を指している）場合は、その箇所を**警告チップ**として描画対象に残す（握りつぶさない）。
 
 ### 3. コントラスト計算
 
-次の組について、色を sRGB 相対輝度へ変換しコントラスト比を計算する（`color-system.md`「コントラスト比と OKLCH への変換」の関数が使える）。`light` / `dark` があれば、同じ組を両方の値で計算する。
+次の組について、コントラスト比を `uiColor()` で計算する（仕込み方は `ui-checks.md`「使い方」）。解決した値の組をまとめて、`() => uiColor([['#fcfcfa', '#205943'], …])` のように 1 回で渡す。ブラウザが無くても、同じ節の「ブラウザが無いとき」の方法で計算できる。比を手で計算しない。`light` / `dark` があれば、同じ組を両方の値で計算する。
 
 - `on-<役割>` × `<役割>`（`on-primary`×`primary`、`on-error`×`error`）。`primary-hover` のような状態違いの面とも組にする
 - `on-surface` で始まる役割（`on-surface-variant` など）× 面の役割（`surface`・`surface-container` など）のそれぞれ
@@ -86,7 +89,7 @@ ui-design-grounding スキルを呼び出し、以下のリファレンスを読
 - [ ] 本文の散文（Summary・各節・Do's and Don'ts）を該当節へ転記したか（契約4）
 - [ ] `light` / `dark` があるとき、2 つの枠の中の HTML が同じで、比率とバッジだけがそれぞれの値になっているか
 - [ ] 未解決 `{}` 参照を警告チップとして可視化したか
-- [ ] on-color ペアに**1つだけ**の達成レベルバッジが付いているか
+- [ ] on-color ペアに**1つだけ**の達成レベルバッジが付いているか。比率は `uiColor()` が返した値か
 
 ## 固定 HTML テンプレ（決定論の源）
 
