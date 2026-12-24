@@ -190,6 +190,20 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
 .doc-footer { margin-top: 64px; padding-top: 10px; font-size: 10.5px; }
 .doc-footer .dd-logo { width: 72px; aspect-ratio: 616.33 / 80; fill: currentColor; color: var(--text); opacity: .45; }
 @media screen and (max-width: 700px) { .scope-grid { grid-template-columns: 1fr; } .doc { padding: 24px 16px 60px; } .doc-toc ol { columns: 1; } }
+/* 狭い画面の表: 1 行を 1 まとまりにして縦に積み、見出しの行は隠す。見出しが無いと意味の取れない列は、
+   table の style に --c2〜--c4 で見出しを書く（例: --c4:'持つスキル: '）。項目と値の組が横に 2 つ並ぶ表には pairs を付ける */
+@media screen and (max-width: 640px) {
+  .doc thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .doc table, .doc tbody, .doc tr, .doc td { display: block; }
+  .doc tr { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+  .doc td { padding: 0 11px; border: 0; overflow-wrap: anywhere; }
+  .doc td:first-child, .doc .pairs td:nth-child(3) { font-weight: 700; }
+  .doc .pairs td:nth-child(3) { margin-top: 9px; }
+  .doc td::before { color: var(--text-muted); }
+  .doc td:nth-child(2)::before { content: var(--c2, ""); }
+  .doc td:nth-child(3)::before { content: var(--c3, ""); }
+  .doc td:nth-child(4)::before { content: var(--c4, ""); }
+}
 @page { size: A4; margin: 14mm 12mm 16mm; @bottom-right { content: counter(page) " / " counter(pages); font: 8pt sans-serif; color: #777; } }
 @media print { body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .doc { max-width: none; } th, .pri, .doc-sub, .hd, .notes .k, .decide { -webkit-print-color-adjust: exact; print-color-adjust: exact; } section[data-block] > h2 { break-after: avoid; } figure.diagram, tr { break-inside: avoid; } .doc:has(> .doc-toc-side) { max-width: none; padding-left: 32px; } .doc-toc-side { position: static; width: auto; border: 0; padding: 0; margin: 0 0 40px; } .doc { zoom: .85; } section[data-block="diagram"] { break-inside: avoid; } .doc-footer { break-before: avoid; } }
 
@@ -204,7 +218,7 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <svg class="dd-logo" role="img" aria-label="NEXTSCAPE"><use href="#dd-logo"/></svg>
     <p class="doc-sub">概要資料</p>
     <h1>ui-design-grounding の使い方と仕組み</h1>
-    <p class="doc-meta"><span><b>VERSION</b>1.7.0</span><span class="doc-date"><b>DATE</b>2026-12-01</span></p>
+    <p class="doc-meta"><span><b>VERSION</b>1.8.0</span><span class="doc-date"><b>DATE</b>2026-12-24</span></p>
   </header>
   <p class="lead">ui-design-grounding は、AI コーディングエージェントに UI/UX の判断軸を持たせるスキル集です。この資料は、初めて使う開発者に向けて、導入から日々の使い方までを先に示し、その後でスキルが基準を外さずに動く仕組みを概略で説明します。</p>
 
@@ -242,13 +256,13 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
       <li>人が判断できるように、選択肢とトレードオフを出す。</li>
       <li>既存のコンポーネント・CSS・デザイントークンを尊重する。</li>
       <li>いきなり大きく作り替えず、優先度に沿って段階的に直す。</li>
-      <li>観察が要る評価では、実際の画面と操作の結果を根拠にする。</li>
+      <li>観察が要る評価と、直した後の検証では、実際の画面と操作の結果を根拠にする。</li>
     </ul>
   </section>
 
   <section data-block="install" id="install">
     <h2>導入</h2>
-    <p>ui-design-grounding は 4 つのエージェント環境で使えます。環境ごとに、読み込まれる形が異なります。</p>
+    <p>ui-design-grounding は 4 つのエージェント環境で使えます。環境ごとに、読み込まれる形が異なります。どの環境でも、画面を開いて確かめるための Playwright MCP を合わせて入れます。</p>
     <table><thead><tr><th>環境</th><th>読み込まれる形</th><th>備考</th></tr></thead>
     <tbody>
       <tr><td>Claude Code</td><td>プラグイン</td><td>スラッシュコマンドで全スキルを呼べる</td></tr>
@@ -271,11 +285,20 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <div class="notes">
       <p><span class="k">制約</span><span>Remote Rule は <code>.mdc</code> だけを同期します。詳細な <code>SKILL.md</code> と <code>reference/</code> を使うには、リポジトリを clone してローカルのパスを参照させるか、必要なファイルをコンテキストに添付します。</span></p>
     </div>
+    <h3>Playwright MCP</h3>
+    <p>評価、直した後の検証、<code>/scan-ui</code> は、Playwright MCP で実際の画面を開きます。Playwright MCP は ui-design-grounding に含まれないので、別に入れます。Node.js 20 以上が必要です。Gemini CLI と Cursor での入れ方は、<a href="https://github.com/microsoft/playwright-mcp">Playwright MCP の README</a> にあります。</p>
+    <table><thead><tr><th>環境</th><th>入れ方</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Code（プラグイン）</td><td><code>/plugin install playwright@claude-plugins-official</code></td></tr>
+      <tr><td>Claude Code（MCP サーバー）</td><td><code>claude mcp add playwright npx @playwright/mcp@latest</code></td></tr>
+      <tr><td>Codex</td><td><code>codex mcp add playwright npx "@playwright/mcp@latest"</code></td></tr>
+    </tbody></table>
+    <p>入れなくてもほとんどのスキルは動きますが、画面で確かめる項目は「未検証」になります。<code>/legibility-ui</code> は画面を見て評価するので、画面を開けないと実行できません。ブラウザを開いて操作できる別のツールがあれば、代わりに使えます。</p>
   </section>
 
   <section data-block="start" id="start">
     <h2>はじめの一歩</h2>
-    <p>最初に <code>/init-design</code> で DESIGN.md を作ります。DESIGN.md は、プロジェクトの色・タイポグラフィ・余白・コンポーネントの方針を 1 つにまとめたファイルで、以降のすべてのスキルが判断の基準として読みます。どのスキルを使うか迷ったときは、<code>/ui-help</code> で一覧を出します。</p>
+    <p>最初に <code>/init-design</code> で DESIGN.md を作ります。DESIGN.md は、プロジェクトの色・タイポグラフィ・余白・動き・文言・コンポーネントの方針を 1 つにまとめたファイルで、以降のすべてのスキルが判断の基準として読みます。どのスキルを使うか迷ったときは、<code>/ui-help</code> で一覧を出します。</p>
     <h3>やりたいことから選ぶ</h3>
     <table><thead><tr><th>やりたいこと</th><th>使うスキル</th></tr></thead>
     <tbody>
@@ -293,18 +316,18 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <table><thead><tr><th>#</th><th>状況</th><th>使うスキル</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>DESIGN.md がまだ無い</td><td><code>/init-design</code></td></tr>
-      <tr><td>2</td><td>何を作るかを考える段階にある</td><td><code>/design-ui</code></td></tr>
+      <tr><td>2</td><td>何を作るかを考える段階にある、または画面の構造や導線から見直す</td><td><code>/design-ui</code></td></tr>
       <tr><td>3</td><td>実装したい</td><td><code>/implement-ui</code></td></tr>
       <tr><td>4</td><td>問題がはっきりしない</td><td><code>/refine-ui</code></td></tr>
       <tr><td>5</td><td>品質を測りたい</td><td><code>/audit-ui</code> か <code>/score-ui</code></td></tr>
       <tr><td>6</td><td>初見で分かるかを見たい</td><td><code>/legibility-ui</code></td></tr>
-      <tr><td>7</td><td>直す観点がはっきりしている</td><td>第 2 層のスキル（6 章）</td></tr>
+      <tr><td>7</td><td>直す観点がはっきりしている</td><td>第 2 層のスキル（6 章）。コントラスト不足は <code>/recolor-ui</code>、キーボードや読み上げで使えない問題は <code>/access-ui</code></td></tr>
     </tbody></table>
   </section>
 
   <section data-block="usage" id="usage">
     <h2>典型的な使い方</h2>
-    <p>よくある 4 つの場面では、スキルを次の順に使います。どの場面でも、コードを変えるスキルは、先に改善の提案を示して承認を得てから変更します（7 章）。</p>
+    <p>よくある 4 つの場面では、スキルを次の順に使います。どの場面でも、コードを変えるスキルは、先に改善の提案を示して承認を得てから変更し、変更した後に画面で確かめます（7 章）。</p>
     <table><thead><tr><th>場面</th><th>使う順</th><th>ねらい</th></tr></thead>
     <tbody>
       <tr><td>新しい UI を作る</td><td><code>/init-design</code>、<code>/design-ui</code>、<code>/implement-ui</code>、<code>/audit-ui</code></td><td>基準と設計方針を先に文書にし、それに沿って実装し、最後に技術品質を確かめる</td></tr>
@@ -322,13 +345,13 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <p>ui-design-grounding は、ナレッジベース・コマンドスキル・DESIGN.md の 3 つが組み合わさって動きます。利用者が呼ぶのはコマンドスキルで、コマンドスキルが残りの 2 つを読んで判断し、結果を対象のプロジェクトへ書き出します。</p>
     <table><thead><tr><th>部品</th><th>置き場所</th><th>役割</th></tr></thead>
     <tbody>
-      <tr><td>ナレッジベース</td><td><code>skills/ui-design-grounding/</code>（<code>SKILL.md</code> と <code>reference/</code> の 23 件）</td><td>UI/UX の原則と、スキルに共通の手順を持つ。利用者は直接呼ばない</td></tr>
-      <tr><td>コマンドスキル</td><td><code>skills/&lt;スキル名&gt;/SKILL.md</code>（23 件）</td><td>利用者が呼ぶスラッシュコマンド。手順の最初に、必要なリファレンスを読み込む</td></tr>
-      <tr><td>DESIGN.md</td><td>対象プロジェクトのルート</td><td>プロジェクトに固有の視覚の基準。リファレンスより優先される</td></tr>
+      <tr><td>ナレッジベース</td><td><code>skills/ui-design-grounding/</code>（<code>SKILL.md</code> と <code>reference/</code> の 24 件）</td><td>UI/UX の原則と、スキルに共通の手順を持つ。利用者は直接呼ばない</td></tr>
+      <tr><td>コマンドスキル</td><td><code>skills/&lt;スキル名&gt;/SKILL.md</code>（24 件）</td><td>利用者が呼ぶスラッシュコマンド。手順の最初に、必要なリファレンスを読み込む</td></tr>
+      <tr><td>DESIGN.md</td><td>対象プロジェクトのルート</td><td>プロジェクトに固有の視覚の基準。WCAG の AA を満たす範囲で、リファレンスより優先される</td></tr>
       <tr><td><code>.design/</code></td><td>対象プロジェクトのルート</td><td>スキルが作る設計・実装計画・評価レポートの置き場所（8 章）</td></tr>
     </tbody></table>
     <figure class="diagram">
-      <svg viewBox="0 0 1120 470" role="img" aria-label="利用者がコマンドスキルを呼び、コマンドスキルがナレッジベースと DESIGN.md を読んで判断し、承認を得てから対象プロジェクトのコードを変更し、成果物を .design に保存する構成">
+      <svg viewBox="0 0 1120 470" role="img" aria-label="利用者がコマンドスキルを呼び、コマンドスキルがナレッジベースと DESIGN.md を読んで判断し、承認を得てから対象プロジェクトのコードを変更して画面で確かめ、成果物を .design に保存する構成">
         <defs>
           <marker id="f1-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text-muted)"/></marker>
           <marker id="f1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
@@ -349,7 +372,7 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
           <text x="120" y="241" font-size="17" font-weight="700" fill="var(--text)">利用者</text>
           <text x="120" y="263" font-size="12.5" fill="var(--text-muted)">/コマンドで呼ぶ</text>
           <text x="385" y="238" font-size="17" font-weight="700" fill="var(--on-dark)">コマンドスキル</text>
-          <text x="385" y="262" font-size="12.5" fill="var(--on-dark)" opacity=".8">23 件・判断と手順</text>
+          <text x="385" y="262" font-size="12.5" fill="var(--on-dark)" opacity=".8">24 件・判断と手順</text>
         </g>
         <g font-family="var(--jp)" font-size="12.5" font-weight="700">
           <text x="584" y="64" fill="var(--text-muted)">参照</text>
@@ -357,20 +380,20 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
           <text x="584" y="284" fill="var(--text-muted)">変更</text>
           <text x="584" y="394" fill="var(--text-muted)">保存</text>
         </g>
-        <foreignObject x="640" y="30" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">ナレッジベース</b>UI/UX の原則と共通の手順（リファレンス 23 件）</div></foreignObject>
+        <foreignObject x="640" y="30" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">ナレッジベース</b>UI/UX の原則と共通の手順（リファレンス 24 件）</div></foreignObject>
         <foreignObject x="640" y="140" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">DESIGN.md</b>プロジェクトに固有の視覚の基準。リファレンスより優先</div></foreignObject>
-        <foreignObject x="640" y="250" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">対象プロジェクトのコード・UI</b>改善の提案を承認してから変更する</div></foreignObject>
+        <foreignObject x="640" y="250" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">対象プロジェクトのコード・UI</b>承認を得てから変更し、変更した後に画面で確かめる</div></foreignObject>
         <foreignObject x="640" y="360" width="440" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">.design/</b>設計・実装計画・評価レポートを残す</div></foreignObject>
       </svg>
       <figcaption><b class="fig-no">FIG. 01</b>コマンドスキルを中心にした部品の関係</figcaption>
     </figure>
     <h3>リファレンスの中身</h3>
-    <p>23 件のリファレンスは、次の 6 つの領域に分かれます。各リファレンスの 1 行の説明は <code>skills/ui-design-grounding/SKILL.md</code> にあります。</p>
+    <p>24 件のリファレンスは、次の 6 つの領域に分かれます。各リファレンスの 1 行の説明は <code>skills/ui-design-grounding/SKILL.md</code> にあります。</p>
     <table><thead><tr><th>領域</th><th>リファレンス</th></tr></thead>
     <tbody>
       <tr><td>ユーザビリティと認知</td><td><code>usability.md</code>・<code>cognitive.md</code>・<code>information-arch.md</code>・<code>legibility.md</code></td></tr>
       <tr><td>視覚</td><td><code>color-system.md</code>・<code>typography.md</code>・<code>spatial-layout.md</code>・<code>motion-design.md</code></td></tr>
-      <tr><td>操作と品質</td><td><code>interaction.md</code>・<code>accessibility.md</code>・<code>responsive-design.md</code>・<code>wording.md</code>・<code>anti-patterns.md</code></td></tr>
+      <tr><td>操作と品質</td><td><code>interaction.md</code>・<code>accessibility.md</code>・<code>responsive-design.md</code>・<code>wording.md</code>・<code>japanese.md</code>・<code>anti-patterns.md</code></td></tr>
       <tr><td>デザインシステム</td><td><code>design-system.md</code>・<code>design-tokens.md</code>・<code>design-md-spec.md</code></td></tr>
       <tr><td>進め方</td><td><code>design-md-gate.md</code>・<code>change-gate.md</code>・<code>interview.md</code>・<code>design-artifacts.md</code>・<code>implementation.md</code></td></tr>
       <tr><td>観察と出力</td><td><code>playwright.md</code>・<code>ui-report.md</code></td></tr>
@@ -394,15 +417,15 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
       <tr><td><code>/preview-ui</code></td><td>DESIGN.md を <code>preview.html</code> に変換し、ブラウザで見た目を確かめる</td></tr>
     </tbody></table>
     <h3>第 2 層：観点ごとに直すスキル</h3>
-    <table><thead><tr><th>観点</th><th>スキル</th><th>観点</th><th>スキル</th></tr></thead>
+    <table class="pairs"><thead><tr><th>観点</th><th>スキル</th><th>観点</th><th>スキル</th></tr></thead>
     <tbody>
-      <tr><td>レイアウト・余白</td><td><code>/arrange-ui</code></td><td>パフォーマンス</td><td><code>/optimize-ui</code></td></tr>
-      <tr><td>タイポグラフィ</td><td><code>/typeset-ui</code></td><td>印象を強める</td><td><code>/boost-ui</code></td></tr>
-      <tr><td>色</td><td><code>/recolor-ui</code></td><td>印象を抑える</td><td><code>/calm-ui</code></td></tr>
-      <tr><td>モーション</td><td><code>/animate-ui</code></td><td>簡素化</td><td><code>/slim-ui</code></td></tr>
-      <tr><td>文言</td><td><code>/clarify-ui</code></td><td>コンポーネント・トークンの抽出</td><td><code>/extract-ui</code></td></tr>
+      <tr><td>レイアウト・余白</td><td><code>/arrange-ui</code></td><td>堅牢性・エッジケース</td><td><code>/guard-ui</code></td></tr>
+      <tr><td>タイポグラフィ</td><td><code>/typeset-ui</code></td><td>パフォーマンス</td><td><code>/optimize-ui</code></td></tr>
+      <tr><td>色・コントラスト</td><td><code>/recolor-ui</code></td><td>印象を強める</td><td><code>/boost-ui</code></td></tr>
+      <tr><td>モーション</td><td><code>/animate-ui</code></td><td>印象を抑える</td><td><code>/calm-ui</code></td></tr>
+      <tr><td>文言</td><td><code>/clarify-ui</code></td><td>簡素化</td><td><code>/slim-ui</code></td></tr>
+      <tr><td>アクセシビリティ</td><td><code>/access-ui</code></td><td>コンポーネント・トークンの抽出</td><td><code>/extract-ui</code></td></tr>
       <tr><td>レスポンシブ</td><td><code>/adapt-ui</code></td><td>リリース前の仕上げ</td><td><code>/polish-ui</code></td></tr>
-      <tr><td>堅牢性・エッジケース</td><td><code>/guard-ui</code></td><td></td><td></td></tr>
     </tbody></table>
     <h3>委譲の流れ</h3>
     <figure class="diagram">
@@ -432,14 +455,14 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
         </g>
         <foreignObject x="270" y="50" width="270" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--on-dark);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px">第 1 層のオーケストレーター</b>refine-ui・implement-ui</div></foreignObject>
         <foreignObject x="270" y="254" width="270" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">第 1 層の評価系</b>audit-ui・score-ui・legibility-ui</div></foreignObject>
-        <foreignObject x="740" y="50" width="340" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">第 2 層のスキル（13 件）</b>arrange-ui・typeset-ui・recolor-ui など</div></foreignObject>
+        <foreignObject x="740" y="50" width="340" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">第 2 層のスキル（14 件）</b>arrange-ui・typeset-ui・recolor-ui など</div></foreignObject>
         <foreignObject x="740" y="254" width="340" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;font:400 13px/1.45 var(--jp);color:var(--text-muted);overflow-wrap:anywhere;"><b style="font-weight:700;font-size:16px;color:var(--text)">評価レポート</b>.design/reports/ に保存</div></foreignObject>
       </svg>
       <figcaption><b class="fig-no">FIG. 02</b>第 1 層から第 2 層への委譲</figcaption>
     </figure>
     <ul>
       <li>オーケストレーター（<code>/refine-ui</code> と <code>/implement-ui</code>）は、利用者が承認した計画を第 2 層へ渡します。第 2 層は承認を取り直さずに修正します。承認を 2 回求めないためです。</li>
-      <li>評価系のスキルは、見つけた問題ごとに、直すのに向く第 2 層のスキルを推奨の対応として書きます。その場で直さない P0・P1 の指摘は、プロジェクトのタスク管理へ登録します。タスク管理が無ければ、登録を提案します。</li>
+      <li>評価系のスキルは、見つけた問題ごとに、それを直せるスキルを推奨の対応として書きます。多くは第 2 層のスキルです。画面の構造や導線の問題には <code>/design-ui</code>、DESIGN.md の不足には <code>/init-design</code> を書きます。その場で直さない P0・P1 の指摘は、プロジェクトのタスク管理へ登録します。タスク管理が無ければ、登録を提案します。</li>
       <li>直す観点が初めからはっきりしているときは、利用者が第 2 層のスキルを直接呼べます。</li>
     </ul>
   </section>
@@ -481,9 +504,9 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
       <figcaption><b class="fig-no">FIG. 03</b>コードを変えるスキルの手順とゲートの位置</figcaption>
     </figure>
     <h3>DESIGN.md ゲート</h3>
-    <table><thead><tr><th style="width:9%">ゲート</th><th style="width:13%">通る時点</th><th style="width:48%">スキルがすること</th><th>持つスキル</th></tr></thead>
+    <table style="--c4:'持つスキル: '"><thead><tr><th style="width:9%">ゲート</th><th style="width:13%">通る時点</th><th style="width:48%">スキルがすること</th><th>持つスキル</th></tr></thead>
     <tbody>
-      <tr><td>前段</td><td>手順の最初</td><td>DESIGN.md のトークンと設計指針を読み、リファレンスより優先する基準として扱う。DESIGN.md が無いときは <code>/init-design</code> を提案する。<code>/design-ui</code> と <code>/implement-ui</code> は提案で止めず、<code>/init-design</code> へ委譲して基準を先に作る</td><td>DESIGN.md を作る側（<code>init-design</code>・<code>scan-ui</code>・<code>extract-ui</code>）を除くスキル</td></tr>
+      <tr><td>前段</td><td>手順の最初</td><td>DESIGN.md のトークンと設計指針を読み、リファレンスより優先する基準として扱う。値そのものが WCAG の AA に届かないときは、DESIGN.md どおりでも問題として挙げる。DESIGN.md が無いときは <code>/init-design</code> を提案する。<code>/design-ui</code> と <code>/implement-ui</code> は提案で止めず、<code>/init-design</code> へ委譲して基準を先に作る</td><td>DESIGN.md を作る側（<code>init-design</code>・<code>scan-ui</code>・<code>extract-ui</code>）と、<code>preview-ui</code>・<code>ui-help</code> を除くスキル</td></tr>
       <tr><td>後段</td><td>修正の後</td><td>修正が DESIGN.md のトークンや規約を変えたかを判定し、変えていれば DESIGN.md の更新へ誘導する。色は <code>/recolor-ui</code>、ほかのトークンは <code>/init-design</code> へ誘導する</td><td>値を実際に動かすスキル（第 2 層・<code>recolor-ui</code>・<code>polish-ui</code>）</td></tr>
     </tbody></table>
     <p>第 1 層のスキルは前段ゲートだけを持ちます。値の確定を第 2 層へ任せるか、コードを変えないためです。</p>
@@ -543,13 +566,22 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     <tbody>
       <tr><td>1</td><td>共通のコンポーネントに手を入れる、または複数の画面に波及する</td></tr>
       <tr><td>2</td><td>2 つ以上の観点にまたがる（第 1 層が委譲する第 2 層のスキルが 2 件以上になる）</td></tr>
-      <tr><td>3</td><td>レイアウトの再構成やコンポーネントの分割など、構造を変える</td></tr>
+      <tr><td>3</td><td>レイアウトの再構成やコンポーネントの分割など、構造を変える（<code>div</code> を <code>button</code> に替えるなど、画面の配置が変わらない書き換えは含めない）</td></tr>
     </tbody></table>
     <div class="notes">
-      <p><span class="k">例外</span><span>DESIGN.md のトークンだけを変えるときは、画面への波及があっても小規模として扱います。</span></p>
+      <p><span class="k">例外</span><span>DESIGN.md のトークンだけ、または実装側のトークンの値だけを変えるときは、画面への波及があっても小規模として扱います。</span></p>
       <p><span class="k">承認</span><span>スキルが承認とみなすのは、利用者の明示的な肯定だけです。無関係な返答や沈黙は承認とみなしません。利用者は提案の一部だけを承認できます。</span></p>
-      <p><span class="k">省略</span><span>利用者が「確認不要」「そのまま直して」のように承認が要らないことを依頼の中で明示したときだけ、スキルは承認待ちを省きます。</span></p>
+      <p><span class="k">省略</span><span>利用者が「確認不要」「そのまま直して」のように承認が要らないことを依頼の中で明示したときだけ、スキルは承認待ちを省きます。検証は省きません。</span></p>
     </div>
+    <h3>変更した後の検証</h3>
+    <p>コードを変えるスキルは、変更の前と後で、同じ画面・状態・幅を見比べます。どのスキルも、次の 4 つを確かめます。結果は、変更前・変更後・判定を並べた表で示します。</p>
+    <ul>
+      <li>承認された変更が、意図したとおりに画面に出ている。</li>
+      <li>コントラストや押せる範囲の不足など、機械的に拾える指摘と、コンソールのエラーが増えていない。</li>
+      <li>320・768・1024・1280px の幅で、横スクロールや内容の切れが増えていない。</li>
+      <li>lint・型検査・テストがあるプロジェクトでは、それが通る。</li>
+    </ul>
+    <p>変更が関係するときは、ダークモード・動きを減らす設定・キーボード操作でも確かめます。色や文字など、観点ごとに見るものは各スキルの手順にあります。画面を開けないとき、スキルは「実装済み・画面は未検証」と書き、利用者が確かめる手順を添えます。</p>
   </section>
 
   <section data-block="outputs" id="outputs">
@@ -563,9 +595,9 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     ├── reports/yyyy-mm-dd-{name}.md
     ├── reports/yyyy-mm-dd-{name}/NN.png
     └── preview.html</pre>
-    <table><thead><tr><th>パス</th><th>中身</th><th>作るスキル</th></tr></thead>
+    <table style="--c3:'作るスキル: '"><thead><tr><th>パス</th><th>中身</th><th>作るスキル</th></tr></thead>
     <tbody>
-      <tr><td><code>DESIGN.md</code></td><td>視覚の基準（デザイントークンと設計指針）</td><td><code>init-design</code>・<code>scan-ui</code>・<code>recolor-ui</code></td></tr>
+      <tr><td><code>DESIGN.md</code></td><td>視覚の基準（デザイントークンと設計指針）</td><td><code>init-design</code>・<code>scan-ui</code>・<code>recolor-ui</code>・<code>extract-ui</code></td></tr>
       <tr><td><code>.design/specs/</code></td><td>設計（機能設計と改善設計）。<code>/implement-ui</code> が読み込むので、コミットしておく</td><td><code>design-ui</code>・大規模の変更を扱うスキル</td></tr>
       <tr><td><code>.design/plans/</code></td><td>大規模の変更の実装計画</td><td>大規模の変更を扱うスキル</td></tr>
       <tr><td><code>.design/reports/</code></td><td>評価レポートと、同じ名前のフォルダに入れたスクリーンショット</td><td><code>audit-ui</code>・<code>score-ui</code>・<code>legibility-ui</code></td></tr>
@@ -573,16 +605,16 @@ figure.diagram figcaption { font-size: 13px; color: var(--text-muted); margin-to
     </tbody></table>
     <h3>評価レポート</h3>
     <p>評価レポートは、冒頭で結論と次の一手が分かり、その後に根拠と詳細を追える構成です。</p>
-    <table><thead><tr><th>スキル</th><th>評価の枠組み</th><th>冒頭の結論</th></tr></thead>
+    <table style="--c3:'冒頭の結論: '"><thead><tr><th>スキル</th><th>評価の枠組み</th><th>冒頭の結論</th></tr></thead>
     <tbody>
       <tr><td><code>/audit-ui</code></td><td>アクセシビリティ・パフォーマンス・テーミング・レスポンシブ・アンチパターンの 5 次元（各 4 点、計 20 点）</td><td>総合判定・合計スコア・P0/P1 の件数・次にやること</td></tr>
       <tr><td><code>/score-ui</code></td><td>ニールセンの 10 のヒューリスティクス（各 4 点、計 40 点）とペルソナテスト</td><td>評価帯・合計スコア・主要な UX リスク・次にやること</td></tr>
       <tr><td><code>/legibility-ui</code></td><td>画面の位置づけ・見た目と機能の不一致・導線の連続性など 9 つのレンズ</td><td>総合判定・最も誤解されやすい画面と操作・次にやること</td></tr>
     </tbody></table>
-    <p>問題の一覧では、問題ごとに根拠・影響・推奨の対応（第 2 層のスキル）・スクリーンショットへのリンクを書きます。スクリーンショットへのリンクにより、レビューの後でも、何を見て何を根拠に判断したかを追えます。</p>
+    <p>問題の一覧では、問題ごとに根拠・影響・推奨の対応（直すのに使うスキル）・スクリーンショットへのリンクを書きます。スクリーンショットへのリンクにより、レビューの後でも、何を見て何を根拠に判断したかを追えます。</p>
   </section>
 
-  <footer class="doc-footer foot"><span><b>概要資料</b>ui-design-grounding の使い方と仕組み</span><svg class="dd-logo" role="img" aria-label="NEXTSCAPE"><use href="#dd-logo"/></svg><span>2026-11-16</span></footer>
+  <footer class="doc-footer foot"><span><b>概要資料</b>ui-design-grounding の使い方と仕組み</span><svg class="dd-logo" role="img" aria-label="NEXTSCAPE"><use href="#dd-logo"/></svg><span>2026-12-24</span></footer>
 </main>
 <script>
 /* 読んでいる章の目次の項目に cur を付ける（サイドバー固定の目次で強調する）。最後まで読み進めたら、最後の章にする */
@@ -655,6 +687,7 @@ d.setAttribute('data-dd-overflow',bad.filter(function(v,i,a){return a.indexOf(v)
   var CSS = [
     '.dd-ed-toggle{position:fixed;top:16px;left:16px;width:42px;height:42px;border-radius:50%;border:none;background:' + ACCENT + ';color:' + ON + ';font-size:20px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;z-index:10001;box-shadow:0 4px 16px rgb(0 0 0 / .3);}',
     '.dd-ed-toggle.show,.dd-ed-toggle.active{opacity:1;pointer-events:auto;}',
+    '.dd-ed-toggle:not(.show,.active),#editBanner:not(.active){visibility:hidden;}',
     '.dd-ed-toggle.active{background:' + DEEP + ';}',
     '#editBanner{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:' + ACCENT + ';color:' + ON + ';padding:8px 18px;border-radius:99px;font:700 13px/1.4 ' + FONT + ';z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s;display:flex;align-items:center;gap:11px;white-space:nowrap;max-width:94vw;flex-wrap:wrap;justify-content:center;box-shadow:0 4px 16px rgb(0 0 0 / .3);}',
     '#editBanner.active{opacity:1;pointer-events:auto;}',

@@ -26,9 +26,9 @@ description: UI・UX・画面・ユーザーインターフェース・フロン
 
 本スキルは **ナレッジベース** である。
 
-- 23個のリファレンス（`reference/`）にUI/UX設計の判断基準・原則・パターン・観察手順を集約
-- 22個の独立コマンドスキル（`ui-help` を除く）が MANDATORY PREPARATION として本スキルのリファレンスを参照する
-- 入口は2層: **第1層（動詞）** = 基準化 `init-design` / 考える `design-ui` / 作る `implement-ui` / 直す `refine-ui` / 評価 `audit-ui`・`score-ui`。**第2層（観点・実働ユニット）** = 色・タイポ・レイアウト等を実際に直すスキル。第1層から委譲され、軸が明確なら直接も呼べる
+- 24個のリファレンス（`reference/`）にUI/UX設計の判断基準・原則・パターン・観察手順を集約
+- 23個の独立コマンドスキル（`ui-help` を除く）が MANDATORY PREPARATION として本スキルのリファレンスを参照する
+- 入口は2層: **第1層（動詞）** = 基準化 `init-design`・`scan-ui`（外部サイトから） / 考える `design-ui` / 作る `implement-ui` / 直す `refine-ui` / 評価 `audit-ui`・`score-ui`・`legibility-ui` / 補助 `preview-ui`。**第2層（観点・実働ユニット）** = 色・タイポ・レイアウト・アクセシビリティ等を実際に直すスキル。第1層から委譲され、軸が明確なら直接も呼べる
 - 本スキル自体はユーザーが直接呼び出すのではなく、コマンドスキル経由で利用される
 
 ---
@@ -48,14 +48,15 @@ description: UI・UX・画面・ユーザーインターフェース・フロン
 | DESIGN.md を preview.html に反映して視覚確認 | `/preview-ui` |
 | レイアウト・余白修正 | `/arrange-ui` |
 | タイポグラフィ修正 | `/typeset-ui` |
-| パレットをOKLCHで再配色 | `/recolor-ui` |
-| アニメーション追加 | `/animate-ui` |
+| OKLCHでの再配色、コントラスト不足の修正、色の役割の付け替え | `/recolor-ui` |
+| アニメーションの追加、いまある動きの問題の修正 | `/animate-ui` |
 | テキスト・コピー改善 | `/clarify-ui` |
+| キーボード・スクリーンリーダー・拡大表示で使えるようにする | `/access-ui` |
 | マルチデバイス適応 | `/adapt-ui` |
-| エッジケースの堅牢化 | `/guard-ui` |
+| エッジケースの堅牢化（足した表示の通知とフォーカスを含む） | `/guard-ui` |
 | パフォーマンス最適化 | `/optimize-ui` |
 | デザインの印象を強める | `/boost-ui` |
-| デザインの印象を抑える | `/calm-ui` |
+| デザインの印象を抑える（過剰な動きを減らす） | `/calm-ui` |
 | UIの簡素化 | `/slim-ui` |
 | コンポーネント・トークン抽出 | `/extract-ui` |
 | リリース前の最終仕上げ | `/polish-ui` |
@@ -92,6 +93,7 @@ UI設計・実装の判断は、明示／暗黙いずれかのルールや前提
 - 特別な指示がなければ、既存コンポーネント・CSS・デザイントークンの再利用を優先する
 - 判断や最終選択は、必ず人間に委ねる
 - コード・UI ファイル・DESIGN.md を変更するときは、改善提案とユーザーの承認を経てから行う（`change-gate.md`）
+- コード・UI ファイルを変更したあとは、画面で確かめて結果を示す。確かめられなかったことは「未検証」と書く（`change-gate.md`「検証」）
 
 ---
 
@@ -109,19 +111,20 @@ UI設計・実装の判断は、明示／暗黙いずれかのルールや前提
 
 ### ビジュアル・スタイリング
 
-- `color-system.md` — OKLCH、ダークモード、60-30-10ルール、ティンテッドニュートラル
+- `color-system.md` — OKLCH、ダークモード、60-30-10ルール、ティンテッドニュートラル、色域（sRGB に収める）、コントラスト比と OKLCH を計算する関数
 - `typography.md` — フォント選定、モジュラースケール、垂直リズム、Fluid Type
-- `spatial-layout.md` — 4ptグリッド、視覚階層、コンテナクエリ、タッチターゲット
+- `spatial-layout.md` — スペーシングスケール（4px 基準）、視覚階層、コンテナクエリ、タッチターゲット
 
 ### インタラクション・モーション
 
 - `interaction.md` — 8インタラクティブ状態、フォーカスリング、Popover API、キーボードナビ
 - `motion-design.md` — デュレーション体系、イージング、アニメーション性能、reduced-motion
 - `wording.md` — ボタンラベル、エラーメッセージ、ボイス/トーン、i18n、用語一貫性
+- `japanese.md` — 日本語の画面: 和文の書体、折り返し、数字と日付、入力欄、検索、文体と表記、確かめ方（画面を調べる関数）
 
 ### アクセシビリティ
 
-- `accessibility.md` — WCAG、focus-visible、reduced-motion、フォントサイズ、スキップリンク
+- `accessibility.md` — WCAG の達成基準の早見表（症状から番号・レベル・直し方を引く）、フォントサイズ、拡大、ホバーで出る内容、フォーカス、スキップリンク、タッチターゲット、ドラッグ、入力の支援、更新の通知
 
 ### レスポンシブ
 
@@ -130,10 +133,10 @@ UI設計・実装の判断は、明示／暗黙いずれかのルールや前提
 ### 実装・システム
 
 - `design-system.md` — コンポーネント設計、Atomic Design、バリアント
-- `design-tokens.md` — Primitive/Semantic/Component トークン、命名、段階的導入
-- `design-md-spec.md` — DESIGN.md のフォーマット仕様・設計思想（front matter／本文8セクション）
-- `design-md-gate.md` — DESIGN.md ゲート（前段=基準読込／後段=乖離時の誘導）の手順
-- `change-gate.md` — 変更承認ゲート: 改善提案 → 承認 →（大: 設計 → 承認）→ 実装計画 → 承認 → 実装、規模判定、ゲートの省略条件、第1層→第2層の受け渡し
+- `design-tokens.md` — Primitive/Semantic/Component トークン、命名、CSS 変数への変換（明暗・動きを含む）、段階的導入
+- `design-md-spec.md` — DESIGN.md のフォーマット仕様・設計思想（front matter／本文10セクション）、公式 lint の使い方と合格の見方
+- `design-md-gate.md` — DESIGN.md ゲート（前段=基準読込／後段=乖離時の誘導）の手順、DESIGN.md を優先する範囲（WCAG の AA を満たす範囲まで）
+- `change-gate.md` — 変更承認ゲート: 改善提案 → 承認 →（大: 設計 → 承認）→ 実装計画 → 承認 → 実装 → 検証、規模判定、ゲートの省略条件、第1層→第2層の受け渡し、変更後の検証の手順と報告の形式
 - `interview.md` — インタビュー6原則（決定木を1問ずつ深掘る・調べれば分かることは聞かない・推奨回答つき・合意まで行動しない）、発動判定、質問の帰属（`init-design` / `design-ui` 共通）
 - `design-artifacts.md` — `.design/` の構造（specs / plans / reports / preview.html）・命名・機能設計と改善設計と実装計画のテンプレート・旧構造との互換・DESIGN.md への昇格導線
 - `implementation.md` — コンポーネント粒度、責務分離、UI状態管理
@@ -144,7 +147,7 @@ UI設計・実装の判断は、明示／暗黙いずれかのルールや前提
 
 ### 観察・検証（実地）
 
-- `playwright.md` — Playwright MCP による実地観察（ツール選択・状態トリガ・一括監査スイープ・効率化トリアージ・検出→修正→再観察）。評価系・修正系スキルが共通で参照
+- `playwright.md` — Playwright MCP による実地観察（ツール選択、状態の出し方〔通信の失敗・空・停止を含む〕、一括監査スイープ、効率化トリアージ、配色・拡大・動きの低減などの切り替え方）。修正系の型は 検出→変更承認ゲート→修正→再観察。評価系（`audit-ui`・`score-ui`・`legibility-ui`）と `access-ui`・`adapt-ui`・`guard-ui`・`polish-ui` は必読、ほかの修正系は検証のときに読む
 - `ui-report.md` — 評価系スキルの Markdown レポート保存先（`.design/reports/yyyy-mm-dd-<skill>-<対象>.md`）、共通メタ情報、スクリーンショットリンク、未検証・制約の共通ルール
 
 ---

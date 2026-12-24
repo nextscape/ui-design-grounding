@@ -10,8 +10,8 @@
 Nextscape Inc. が公開し、`.claude-plugin/plugin.json` でプラグインとして登録されています。
 
 - プラグイン名: `ui-design-grounding`
-- 現行バージョン: `1.7.0`
-- 構成: ナレッジベース 1 件 + コマンドスキル 23 件
+- 現行バージョン: `1.8.0`
+- 構成: ナレッジベース 1 件 + コマンドスキル 24 件
 - ライセンス: MIT
 
 ## アーキテクチャ
@@ -23,12 +23,13 @@ Nextscape Inc. が公開し、`.claude-plugin/plugin.json` でプラグインと
 skills/
   ui-design-grounding/         コアナレッジベース（ユーザー直接呼び出し不可）
     SKILL.md                   ルートスキル: スタンス・出力ポリシー・参照ナビ
-    reference/                 23件のリファレンス（UI/UX原則＋共通手順）
+    reference/                 24件のリファレンス（UI/UX原則＋共通手順）
 
-  <command-skill>/             23件のコマンドスキル（ユーザー向けスラッシュコマンド）
+  <command-skill>/             24件のコマンドスキル（ユーザー向けスラッシュコマンド）
     SKILL.md                   ナレッジベースを参照するワークフロー定義
 
 docs/
+  overview.html                使い方と仕組みの概要資料
   superpowers/                 設計メモ（specs/）
 ```
 
@@ -37,11 +38,11 @@ docs/
 ### ファイル構成の二層
 
 1. **ナレッジベース**（`skills/ui-design-grounding/`）
-   - `SKILL.md` と `reference/` 配下の 23 件のリファレンス文書で構成します。
-   - ユーザビリティ、認知科学、情報設計、色彩、タイポグラフィ、空間レイアウト、インタラクション状態、モーション、アクセシビリティ、レスポンシブ、ワーディング、デザインシステム、デザイントークン、初見の分かりやすさ、DESIGN.md 仕様、DESIGN.md ゲート、変更承認ゲート、インタビュー手法、成果物（.design/）規約、実装パターン、アンチパターン、Playwright MCP 観察手順、評価レポート出力ルールを扱います。
+   - `SKILL.md` と `reference/` 配下の 24 件のリファレンス文書で構成します。
+   - ユーザビリティ、認知科学、情報設計、色彩、タイポグラフィ、空間レイアウト、インタラクション状態、モーション、アクセシビリティ、レスポンシブ、ワーディング、日本語の画面、デザインシステム、デザイントークン、初見の分かりやすさ、DESIGN.md 仕様、DESIGN.md ゲート、変更承認ゲートと変更後の検証、インタビュー手法、成果物（.design/）規約、実装パターン、アンチパターン、Playwright MCP 観察手順、評価レポート出力ルールを扱います。
 
 2. **コマンドスキル**（`skills/<name>/`）
-   - 23 件のユーザー呼び出し可能なスラッシュコマンドです。
+   - 24 件のユーザー呼び出し可能なスラッシュコマンドです。
    - 各スキルは構造化されたワークフローを定義し、必要に応じてナレッジベースのリファレンスを `MANDATORY PREPARATION` として読み込みます。
 
 ### コマンドスキルの二層
@@ -52,16 +53,16 @@ README で説明している「第1層 / 第2層」は、ファイル構成で�
   - `init-design` / `design-ui` / `implement-ui` / `refine-ui` / `audit-ui` / `score-ui` / `legibility-ui` / `scan-ui` / `preview-ui`
   - 基準化、要件整理、実装、改善、評価の入口です。
 - **第2層: 観点ごとの実働ユニット**
-  - `arrange-ui` / `typeset-ui` / `recolor-ui` / `animate-ui` / `clarify-ui` / `adapt-ui` / `guard-ui` / `optimize-ui` / `boost-ui` / `calm-ui` / `slim-ui` / `extract-ui` / `polish-ui`
+  - `arrange-ui` / `typeset-ui` / `recolor-ui` / `animate-ui` / `clarify-ui` / `access-ui` / `adapt-ui` / `guard-ui` / `optimize-ui` / `boost-ui` / `calm-ui` / `slim-ui` / `extract-ui` / `polish-ui`
   - 問題の軸が明確な場合に直接使えます。第1層から委譲されることもあります。
 
 ## DESIGN.md の扱い
 
 `DESIGN.md` は、対象プロジェクトの UI 方針を固定する「視覚的な憲法」です。
-色、タイポグラフィ、余白、角丸、深度、モーション、コンポーネントの判断基準を 1 ファイルに集約します。
+色（明暗の配色を含む）、タイポグラフィ、余白、角丸、深度、モーション、文言の調子と用語、コンポーネントの判断基準を 1 ファイルに集約します。
 
 - 多くのスキルは作業前に `DESIGN.md` を読む前段ゲートを持ちます。
-- `init-design` / `scan-ui` / `extract-ui` は `DESIGN.md` の作成・更新に関わります。
+- `init-design` / `scan-ui` / `recolor-ui` / `extract-ui` は `DESIGN.md` の作成・更新に関わります。
 - `preview-ui` は `DESIGN.md` を `preview.html` に機械的に反映し、視覚確認できる形にします。
 - 修正系スキルは、値の乖離を検出して誘導します。色は `recolor-ui`、その他のトークン更新は原則 `init-design` へ誘導します。
 - `DESIGN.md` を自動で大きく書き換える場合は、人間の承認が前提です。
@@ -77,24 +78,25 @@ README で説明している「第1層 / 第2層」は、ファイル構成で�
 | 設計 | `/init-design` | DESIGN.md 生成・更新 |
 | 設計 | `/design-ui` | 要件から UI 構造・画面遷移・状態設計を整理 |
 | 設計 | `/implement-ui` | DESIGN.md と既存実装に沿って UI を実装 |
-| 可視化 | `/preview-ui` | DESIGN.md から preview.html を生成 |
+| 改善 | `/refine-ui` | 曖昧な訴えを観点ベースで診断し、必要に応じて委譲して直す |
 | 評価 | `/audit-ui` | 技術品質を5軸で監査 |
 | 評価 | `/score-ui` | UXヒューリスティクスで採点 |
 | 評価 | `/legibility-ui` | 実装を読む前に画面だけを見て、初見の分かりやすさを監査 |
-| 調整 | `/refine-ui` | 曖昧な訴えを観点ベースで診断し、必要に応じて委譲して直す |
+| 分析 | `/scan-ui` | 外部サイト URL 分析から DESIGN.md を生成 |
+| 可視化 | `/preview-ui` | DESIGN.md から preview.html を生成 |
 | 調整 | `/arrange-ui` | レイアウト・余白・階層修正 |
 | 調整 | `/typeset-ui` | タイポグラフィ改善 |
-| 調整 | `/recolor-ui` | パレットを OKLCH で再配色 |
-| 調整 | `/animate-ui` | モーション・アニメ追加 |
-| 調整 | `/boost-ui` | 印象を強める（地味から大胆へ） |
-| 調整 | `/calm-ui` | 印象を抑える（派手から洗練へ） |
+| 調整 | `/recolor-ui` | OKLCH での再配色、今の配色のままコントラスト不足だけの修正、色の役割の付け替え |
+| 調整 | `/animate-ui` | モーションの追加と、いまある動きの問題の修正 |
 | 文言 | `/clarify-ui` | テキスト・ワーディング改善 |
+| アクセシビリティ | `/access-ui` | キーボード・スクリーンリーダー・拡大表示で使えるようにする |
 | 堅牢化 | `/adapt-ui` | レスポンシブ・マルチデバイス対応 |
-| 堅牢化 | `/guard-ui` | エッジケース・i18n 強化 |
+| 堅牢化 | `/guard-ui` | エッジケース・i18n 強化（アクセシビリティは、足した表示の通知とフォーカスだけ） |
 | 堅牢化 | `/optimize-ui` | パフォーマンス最適化 |
+| 印象 | `/boost-ui` | 印象を強める（地味から大胆へ） |
+| 印象 | `/calm-ui` | 印象を抑える（派手から洗練へ）。過剰な動きも減らす |
 | 整理 | `/slim-ui` | UI を本質へ削ぎ落とす |
 | 整理 | `/extract-ui` | コンポーネント・トークン抽出 |
-| 整理 | `/scan-ui` | 外部サイト URL 分析から DESIGN.md を生成 |
 | 仕上げ | `/polish-ui` | リリース前最終チェックと修正 |
 | ヘルプ | `/ui-help` | コマンド一覧表示 |
 
@@ -107,7 +109,8 @@ README で説明している「第1層 / 第2層」は、ファイル構成で�
 - **初見の分かりやすさ確認**: `/legibility-ui`
 - **リリース前**: `/polish-ui` → `/score-ui`
 
-評価系スキル（`audit-ui` / `score-ui` / `legibility-ui`）は、検出した問題を対応スキルへ自動マッピングします。
+コードや UI ファイルを変えるスキルは、直した後に画面で確かめ、変更前と比べた結果を示します（`change-gate.md`「検証」）。
+評価系スキル（`audit-ui` / `score-ui` / `legibility-ui`）は、検出した問題を、それを直せるスキルへ自動マッピングします（コントラスト → `/recolor-ui`、キーボードや読み上げ → `/access-ui`、画面の構造や導線 → `/design-ui` など）。
 詳細な評価結果は、対象プロジェクトの `.design/reports/yyyy-mm-dd-{name}.md` に Markdown レポートとして保存されます。
 
 ## リファレンス一覧
@@ -117,28 +120,41 @@ README で説明している「第1層 / 第2層」は、ファイル構成で�
 | `usability.md` | ニールセン10ヒューリスティクス、ペルソナテスト、重篤度分類 |
 | `cognitive.md` | 認知負荷、Cowan の限界、違反パターン |
 | `information-arch.md` | 情報階層、ナビゲーション設計 |
-| `color-system.md` | OKLCH、ダークモード、60-30-10 ルール |
+| `color-system.md` | OKLCH、ダークモード、60-30-10 ルール、色域（sRGB）、コントラスト比と OKLCH を計算する関数 |
 | `typography.md` | フォント選定、モジュラースケール、垂直リズム |
-| `spatial-layout.md` | 4pt グリッド、視覚階層、コンテナクエリ |
+| `spatial-layout.md` | スペーシングスケール（4px 基準）、視覚階層、コンテナクエリ |
 | `interaction.md` | 8 インタラクティブ状態、フォーカスリング、Popover API |
 | `motion-design.md` | デュレーション体系、イージング、reduced-motion |
 | `wording.md` | ボタンラベル、エラーメッセージ、ボイス / トーン |
-| `accessibility.md` | WCAG、focus-visible、フォントサイズ、reduced-motion |
+| `japanese.md` | 日本語の画面の基準（和文の書体、折り返し、数字と日付、入力欄、検索、文体と表記）と確かめ方 |
+| `accessibility.md` | WCAG の達成基準の早見表（症状から引く）、フォーカス、拡大、ホバーで出る内容、ドラッグ、入力の支援、更新の通知 |
 | `responsive-design.md` | モバイルファースト、ブレイクポイント、入力方式検出 |
 | `design-system.md` | コンポーネント設計、Atomic Design、バリアント |
-| `design-tokens.md` | Primitive / Semantic / Component トークン、命名 |
+| `design-tokens.md` | Primitive / Semantic / Component トークン、命名、CSS 変数への変換 |
 | `legibility.md` | 初見の分かりやすさを評価する 9 レンズ |
-| `design-md-spec.md` | DESIGN.md フォーマット仕様・設計思想 |
+| `design-md-spec.md` | DESIGN.md フォーマット仕様（本文 10 セクション）・設計思想・公式 lint |
 | `design-md-gate.md` | DESIGN.md ゲート（前段 / 後段）の共通プロトコル |
-| `change-gate.md` | 変更承認ゲート、規模判定、省略条件、層ごとの受け渡し |
+| `change-gate.md` | 変更承認ゲート、規模判定、省略条件、層ごとの受け渡し、変更後の検証の手順と報告の形式 |
 | `interview.md` | インタビュー6原則、実施プロトコル、発動判定、質問の帰属 |
 | `design-artifacts.md` | `.design/` 構造・命名、機能設計 / 改善設計 / 実装計画テンプレート、昇格導線 |
 | `implementation.md` | コンポーネント粒度、責務分離、UI 状態管理 |
 | `anti-patterns.md` | 横断的アンチパターン、AI 生成 UI 品質ゲート |
-| `playwright.md` | Playwright MCP による実地観察、状態トリガ、一括監査スイープ |
+| `playwright.md` | Playwright MCP による実地観察、状態トリガ、一括監査スイープ、配色・拡大・動きの低減などの切り替え |
 | `ui-report.md` | 評価レポート保存先（`.design/reports/`、日付付きファイル名）、共通メタ情報、スクリーンショットリンク |
 
-## 1.7.0 で追加された最新運用
+## 1.8.0 で追加された最新運用
+
+- コードや UI ファイルを変えるスキルは、実装のあとに画面で確かめて結果を示します。共通の手順と報告の形式は `change-gate.md`「検証」に、観点ごとに見るものは各スキルの「検証」に書きます。画面を開けないときは「未検証」と書き、確認が済んだとは報告しません。
+- `playwright.md` を参照リストに入れるのは、評価系（`audit-ui` / `score-ui` / `legibility-ui`）と `access-ui` / `adapt-ui` / `guard-ui` / `polish-ui` です。ほかの修正系スキルは、検証のときに読みます。
+- 規模判定では、実装側のトークンの**値だけ**の変更（使う場所は変えない）も、DESIGN.md のトークンだけの変更と同じく小とします。`div` を `button` に替えるなど、画面の配置が変わらない書き換えは、構造の変更に数えません。
+- 画面全体のアクセシビリティは `access-ui` が直します。`guard-ui` が見るのは、自分が足した表示（エラー・再試行・読み込み中・空）の通知とフォーカスだけです。コントラストなど色の値は `recolor-ui` が直します。
+- 評価系スキルの案内先には、その問題を実際に直せるスキルを書きます。対応表は `audit-ui`・`score-ui` の「推奨アクション」と、`legibility.md`「推奨アクションのマッピング」にあります。スキルの担当範囲を変えたら、この 3 か所と、`refine-ui` 手順1・`implement-ui` 手順2 の委譲先の表も直します。
+- 数値の基準は、次のファイルを正とし、ほかのファイルの記述はそれに合わせます: 余白 = `spatial-layout.md` / 文字の大きさ・行間・行長 = `typography.md` / 動きの時間と、動かすプロパティ = `motion-design.md` / 選択肢とナビゲーションの項目数 = `cognitive.md` / コントラスト比・「大きな文字」の定義・押せる範囲の大きさ = `accessibility.md`。
+- DESIGN.md の形式は公式仕様に合わせ、`design-md-spec.md` を正とします。確かめた公式の版は `@google/design.md` 0.5.0 です。新しい版で確かめ直したら、この番号と `design-md-spec.md` の番号を書き換えます。
+- 日本語の画面に固有の基準（和文の書体・折り返し・数字と日付・入力欄・検索・文体と表記）は `japanese.md` に置き、ほかのリファレンスからは参照だけにします。日本語の行長と行の高さは `typography.md` に置きます。
+- Playwright MCP は、利用者が別に入れます（README「導入方法」）。`plugin.json` の `dependencies` には書きません。別のマーケットプレイスの依存は、配布元の `marketplace.json` で許可していなければ自動では入らず、利用者が先に入れていないと、このプラグイン自体が読み込まれなくなります。
+
+## 1.7.0 で追加された運用
 
 - `legibility-ui` を 9 レンズへ再編しました。分類は観察する単位（画面 → 要素 → 要素群 → 画面横断）で、番号は観察順です: 1 画面の位置づけ / 2 判断材料の充足 / 3 見た目と機能の不一致 / 4 目的の不透明さ / 5 作用範囲と確定 / 6 重複・冗長表示 / 7 操作の構造と優先度 / 8 画面間一貫性 / 9 導線の連続性。
 - レンズ番号は算用数字で書きます（丸数字は使いません）。旧番号との対応は ①→3、②→1、③→4、④→5、⑤→6、⑥→7、⑦→8 です。下の 1.5.0 の節と CHANGELOG の過去の項目は当時の番号のままです。
@@ -172,13 +188,13 @@ README で説明している「第1層 / 第2層」は、ファイル構成で�
 - **参照リスト（MANDATORY PREPARATION）の書き方**: コマンドスキル側の参照行は、常に「素のパス」で統一し、注記（`— 説明`）は付けません。
 - **参照説明の単一情報源**: 各リファレンスの一行要約は `skills/ui-design-grounding/SKILL.md` の「参照ナビゲーション」に一元化します。
 - **参照リストの役割**: 参照リストは「このファイル群をコンテキストに載せる」ことだけを担います。そのスキルでの使い方や実施するゲートは、各スキル本文に書きます。
-- **参照順**: 重要度順に並べます。主目的に近いドメイン ref、横断 ref（`anti-patterns.md`）、手順 ref（`playwright.md` → `design-md-gate.md`）の順を基本にします。
+- **参照順**: 重要度順に並べます。主目的に近いドメイン ref、横断 ref（`anti-patterns.md`）、手順 ref（`playwright.md` → `ui-report.md` → `design-md-gate.md` → `change-gate.md`）の順を基本にします。
 - **DESIGN.md 基準のスキル**: `implement-ui` や `refine-ui` など DESIGN.md を作業土台にするスキルでは、`design-md-gate.md` を先頭に置きます。
 - **評価レポート**: 評価系スキルを編集するときは、`ui-report.md` の保存先・メタ情報・スクリーンショットリンク規約と整合させます。
 - **インタビュー・機能設計**: インタビューを行うスキル（`init-design` / `design-ui`）は `interview.md` の6原則・実施プロトコル・発動判定と、機能設計を扱うスキル（`design-ui` / `implement-ui`）は `design-artifacts.md` の保存先・テンプレート規約と整合させます。
-- **変更承認ゲート**: コード・UI ファイル・DESIGN.md を変更するスキルを編集するときは、`change-gate.md` の適用区分と整合させ、承認前にファイルを変更する手順や「即座に修正」のような文言を入れない。
-- **スキル一覧の順序**: スキル一覧（README / ui-help / AGENTS.md / ui-design-grounding の各表）は、第1層をライフサイクル順（基準化 → 考える → 作る → 直す → 評価 → 補助）、第2層を利用頻度順（視覚の基本観点 → 内容 → 適応・堅牢・性能 → 印象 → 整理 → 仕上げ）で揃えます。
-- **実地観察**: Playwright を使う評価・修正系スキルは、`playwright.md` の観察手順と一括監査スイープを参照します。
+- **変更承認ゲート**: コード・UI ファイル・DESIGN.md を変更するスキルを編集するときは、`change-gate.md` の適用区分と整合させ、承認前にファイルを変更する手順や「即座に修正」のような文言を入れない。コードや UI ファイルを変えるスキルには、「検証」の手順も置く。
+- **スキル一覧の順序**: スキル一覧（README / ui-help / AGENTS.md / ui-design-grounding の各表）は、第1層をライフサイクル順（基準化 → 考える → 作る → 直す → 評価 → 補助）、第2層を利用頻度順（視覚の基本観点 → 内容 → アクセシビリティ → 適応・堅牢・性能 → 印象 → 整理 → 仕上げ）で揃えます。
+- **実地観察**: Playwright を使う評価・修正系スキルは、`playwright.md` の観察手順と一括監査スイープを参照します。ブラウザを操作する手段が無いときの扱いも、`playwright.md`「準備（共通）」に合わせます。
 
 ## 設計方針
 
@@ -186,4 +202,4 @@ README で説明している「第1層 / 第2層」は、ファイル構成で�
 - 人間が判断できるように、選択肢とトレードオフを出す。
 - 既存コンポーネント、CSS、デザイントークンを尊重する。
 - いきなり大改修せず、優先度に基づいて段階的に改善する。
-- 観察が必要な評価では、実際の画面と操作結果を根拠にする。
+- 観察が必要な評価と、直した後の検証では、実際の画面と操作結果を根拠にする。

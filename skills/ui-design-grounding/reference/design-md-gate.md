@@ -15,8 +15,10 @@
 1. プロジェクトルート（およびその近傍）に **DESIGN.md が存在するか** を確認する。
 
 2. **存在する場合**:
-   - front matter のデザイントークン（`colors` / `typography` / `rounded` / `spacing` / `components` — 正規キーは `design-md-spec.md` を参照）と、本文の設計指針・規約（影・モーション・ブレイクポイント・用語など、front matter ではなく散文/任意セクションで定義される観点を含む）を読み込む。
+   - front matter のデザイントークン（`colors` / `typography` / `rounded` / `spacing` / `motion` / `components` — 正規キーは `design-md-spec.md` を参照）と、本文の設計指針・規約（影は `## Elevation & Depth`、ブレイクポイントは `## Layout`、用語は `## Voice & Content Strategy` のように、front matter ではなく散文で定義される観点を含む）を読み込む。
    - これらを **リファレンス（`reference/`）よりも優先する、プロジェクト固有の基準（source of truth）** として扱う。リファレンスは DESIGN.md が沈黙している領域の補完として使う。
+   - 優先するのは WCAG の AA を満たす範囲まで。DESIGN.md の値そのものが届かないとき（文字と背景の比、対象の大きさなど）は、DESIGN.md どおりでも問題として挙げ、値の見直しへ誘導する（色は `/recolor-ui`、その他は `/init-design`）。
+   - front matter の `omitted` にある分類は、書かれている理由を読む。あえて決めていないもの（例: 角はすべて直角にする）は、未整備と扱わず、その理由に従う。取得できなかっただけのもの（`scan-ui` が書く）は、下の 3 の「対象領域が未定義の場合」と同じに扱う。
    - 以降の診断・修正は「**DESIGN.md に定義された値・規約に照らして**」行う。
    - 既存トークンで表現できる変更は、**新しい値を持ち込まず既存トークンを使う**。
 
@@ -32,7 +34,7 @@
 
 > 第1層（`design` / `implement` / `refine` / `audit` / `score` / `legibility`）は値の最終確定を第2層へ委譲する（または実装を変更しない）ため、後段ゲートは不要（前段のみ）。後段は値を動かす実働層（第2層・`recolor-ui` / `polish-ui`）が担う。
 
-**S0. 最小自己波及チェック（実働層）**: 乖離検出の前に、今回の修正が**自分の観点の外側**を壊していないかを最小限で確認する。典型例: タイポ変更 → 行長・垂直リズム／色変更 → コントラスト・on-color ペア／余白変更 → 視覚階層。壊している場合は、その観点も直すか、第1層オーケストレーター（`refine` / `implement`）経由ならその**横断波及判定**に委ねる。直接呼びの場合はこの自己チェックが安全網になる。
+**S0. 最小自己波及チェック（実働層）**: 乖離検出の前に、今回の修正が**自分の観点の外側**を壊していないかを判断する。画面を開いて確かめるのは `change-gate.md`「検証」で、S0 では、そこで得た変更前後の画像とスイープの結果を、ほかの観点から見直す。典型例: タイポ変更 → 行長・垂直リズム／色変更 → コントラスト・on-color ペア／余白変更 → 視覚階層。壊している場合は、「検証」の手順 4 に従って直すか提案する。第1層オーケストレーター（`refine` / `implement`）経由なら、その**横断波及判定**に委ねる。直接呼びの場合はこの自己チェックが安全網になる。
 
 以下は DESIGN.md との乖離検出と誘導:
 
@@ -59,9 +61,10 @@
 | 第1層・直す | `refine-ui` | ✓ | —（観点ベースで診断し第2層へ委譲。後段は委譲先が担う） |
 | 第1層・評価 | `audit-ui` `score-ui` `legibility-ui` | ✓ | —（実装を変更しない） |
 | 第1層・基準化 | `init-design` `scan-ui` | — | —（DESIGN.md そのものを生成・更新する側） |
-| 第2層・実働 | `boost-ui` `calm-ui` `typeset-ui` `animate-ui` `arrange-ui` `slim-ui` `clarify-ui` `guard-ui` `adapt-ui` `optimize-ui` | ✓ | ✓ |
+| 第2層・実働 | `boost-ui` `calm-ui` `typeset-ui` `animate-ui` `arrange-ui` `slim-ui` `clarify-ui` `access-ui` `guard-ui` `adapt-ui` `optimize-ui` | ✓ | ✓ |
 | 配色（実働） | `recolor-ui` | ✓ | ✓（色は本スキル自身で DESIGN.md を更新） |
 | 仕上げ（実働） | `polish-ui` | ✓ | ✓ |
 | 抽出 | `extract-ui` | — | —（コード→コンポーネント/トークン抽出。DESIGN.md は生成側） |
+| 補助 | `preview-ui` `ui-help` | — | —（見本帳の生成・一覧表示のみ。値は動かさない） |
 
 > **後段（乖離検出）は値を実際に動かす実働層（第2層・`recolor-ui` / `polish-ui`）にのみ置く。** 第1層オーケストレーター（`design` / `implement` / `refine`）は前段のみを持ち、修正は第2層へ委譲するため後段は委譲先が担う（二重の乖離検出を避ける）。`recolor-ui` は色について前段（読込）・後段（更新）を本スキル内で完結させる。`polish-ui` は最終仕上げで値を動かしうるため、後段で乖離を検出して誘導する（自動書き換えはしない）。

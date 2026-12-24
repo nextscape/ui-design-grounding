@@ -44,6 +44,8 @@ AI は UI のコードを書けますが、その UI が「なぜ使いやすい
 
 ## 導入方法
 
+使う環境に合わせてスキルを入れます。そのあと、画面を開いて確かめるための [Playwright MCP](#playwright-mcp) も入れてください。
+
 ### Claude Code
 
 Claude Code ではプラグインとして導入できます。
@@ -80,6 +82,30 @@ clone したリポジトリの `skills/` をリンクして使えます。
 /skills reload
 ```
 
+### Playwright MCP
+
+評価（`/audit-ui`・`/score-ui`・`/legibility-ui`）、直した後の検証、`/scan-ui` は、Playwright MCP で実際の画面を開きます。このプラグインには含まれないので、別に入れてください（Node.js 20 以上が必要です）。
+
+Claude Code では、プラグインとして入れます。
+
+```text
+/plugin install playwright@claude-plugins-official
+```
+
+MCP サーバーとして入れることもできます。次のコマンドで入れると、実行したプロジェクトだけで使えます。すべてのプロジェクトで使うときは、`add` の後に `--scope user` を付けます。
+
+```text
+claude mcp add playwright npx @playwright/mcp@latest
+```
+
+Codex では、次のコマンドで入れます。
+
+```text
+codex mcp add playwright npx "@playwright/mcp@latest"
+```
+
+入れなくてもほとんどのスキルは動きますが、画面で確かめる項目は「未検証」になります。`/legibility-ui` は画面を見て評価するスキルなので、画面を開けないと実行できません。ブラウザを開いて操作できる別のツールがあれば、Playwright MCP の代わりに使えます。ほかの環境での入れ方は、[Playwright MCP の README](https://github.com/microsoft/playwright-mcp) にあります。
+
 ## 基本の考え方
 
 このプラグインは、スキルを大きく2層に分けています。
@@ -108,14 +134,15 @@ clone したリポジトリの `skills/` をリンクして使えます。
 |---|---|
 | レイアウト・余白 | `/arrange-ui` |
 | タイポグラフィ | `/typeset-ui` |
-| 色 | `/recolor-ui` |
-| モーション | `/animate-ui` |
+| 色（再配色、コントラスト不足の修正、色の役割の付け替え） | `/recolor-ui` |
+| モーション（追加と、いまある動きの問題の修正） | `/animate-ui` |
 | 文言 | `/clarify-ui` |
+| アクセシビリティ（キーボード・スクリーンリーダー・拡大表示） | `/access-ui` |
 | レスポンシブ | `/adapt-ui` |
-| 堅牢性・エッジケース | `/guard-ui` |
+| 堅牢性・エッジケース（足した表示の通知とフォーカスを含む） | `/guard-ui` |
 | パフォーマンス | `/optimize-ui` |
 | 印象を強める | `/boost-ui` |
-| 印象を抑える | `/calm-ui` |
+| 印象を抑える（過剰な動きを減らす） | `/calm-ui` |
 | 簡素化 | `/slim-ui` |
 | コンポーネント・トークン抽出 | `/extract-ui` |
 | リリース前仕上げ | `/polish-ui` |
@@ -164,7 +191,9 @@ clone したリポジトリの `skills/` をリンクして使えます。
 
 DESIGN.md は、対象プロジェクトの UI 方針を残すファイルです。
 
-色、タイポグラフィ、余白、角丸、深度、モーション、コンポーネントの考え方を、プロジェクトの「視覚的な憲法」として固定します。
+色、タイポグラフィ、余白、角丸、深度、モーション、文言の調子、コンポーネントの考え方を、プロジェクトの「視覚的な憲法」として固定します。
+
+形式は、Google の [DESIGN.md の仕様](https://github.com/google-labs-code/design.md)に合わせています。DESIGN.md を書くスキル（`/init-design`・`/scan-ui`・`/recolor-ui`・`/extract-ui`）は、公式の lint（`npx @google/design.md lint DESIGN.md`）で書式を確かめます。
 
 このプラグインの多くのスキルは、作業前に DESIGN.md を読みます。これにより、毎回プロンプトで「このプロジェクトはこういう見た目で」と説明しなくても、同じ基準を使って判断できます。
 
@@ -190,6 +219,8 @@ project-root/
 評価系スキルのスクリーンショットは、レポート内から相対リンクされます。レビュー後に、何を見て、何を根拠に判断したかを追いやすくするためです。
 
 コードや UI を変更するスキルは、いきなり修正せず、まず改善提案を示して承認を得ます。規模が小さければ実装計画 → 実装、大きければ設計（`specs/`）→ 実装計画（`plans/`）→ 実装の順に、工程ごとに承認を得て進みます（`change-gate.md`）。
+
+直した後は、変更前と同じ画面・状態・幅でもう一度確かめ、変更前と比べた結果を表で示します。画面で確かめられなかった項目は「未検証」と書きます。
 
 ### レポートのイメージ
 
@@ -314,6 +345,7 @@ skills/
   ...                          ユーザーが呼び出すコマンドスキル
 
 docs/
+  overview.html                使い方と仕組みの概要資料
   superpowers/                 設計メモ（specs/）
 ```
 
@@ -325,12 +357,13 @@ docs/
 |---|---|
 | `usability.md` | ニールセン10ヒューリスティクス、ペルソナテスト |
 | `legibility.md` | 初見の分かりやすさを評価する9レンズ |
-| `accessibility.md` | WCAG、focus-visible、reduced-motion |
+| `japanese.md` | 日本語の画面の基準（和文の書体、折り返し、数字と日付、入力欄、検索） |
+| `accessibility.md` | WCAG の達成基準の早見表、フォーカス、拡大、入力の支援、更新の通知 |
 | `responsive-design.md` | モバイルファースト、ブレイクポイント、入力方式 |
-| `design-md-spec.md` | DESIGN.md のフォーマット仕様 |
+| `design-md-spec.md` | DESIGN.md のフォーマット仕様と、公式 lint の使い方 |
 | `design-md-gate.md` | DESIGN.md を作業前後でどう扱うか |
-| `change-gate.md` | 変更承認ゲート（提案 → 承認 → 設計 → 計画 → 実装）、規模判定 |
-| `playwright.md` | Playwright MCP による実地観察 |
+| `change-gate.md` | 変更承認ゲート（提案 → 承認 → 設計 → 計画 → 実装 → 検証）、規模判定、変更後の検証の手順と報告の形式 |
+| `playwright.md` | Playwright MCP による実地観察、状態の出し方、配色・拡大・動きの低減などの切り替え方 |
 | `ui-report.md` | 評価レポートの保存先、メタ情報、スクリーンショットリンク |
 | `interview.md` | インタビュー6原則、実施プロトコル、発動判定、質問の帰属 |
 | `design-artifacts.md` | `.design/` の構造・命名、設計（機能設計 / 改善設計）と実装計画のテンプレート |
@@ -340,12 +373,12 @@ docs/
 判断に迷う場合は、次の順で選ぶと扱いやすいです。
 
 1. DESIGN.md がまだ無いなら `/init-design`（すべてのスキルの判断基準を先に作る）
-2. 何を作るか考える段階なら `/design-ui`
+2. 何を作るか考える段階なら、または画面の構造や導線から見直すなら `/design-ui`
 3. 実装したいなら `/implement-ui`
 4. 問題が曖昧なら `/refine-ui`
 5. 品質を測りたいなら `/audit-ui` または `/score-ui`
 6. 初見で分かるかを見たいなら `/legibility-ui`
-7. 直す軸が明確なら第2層スキルを直接呼ぶ
+7. 直す軸が明確なら第2層スキルを直接呼ぶ（コントラスト不足なら `/recolor-ui`、キーボードや読み上げで使えないなら `/access-ui` など）
 
 それでも迷う場合は `/ui-help` を使ってください。
 
@@ -355,7 +388,7 @@ docs/
 - 人間が判断できるように、選択肢とトレードオフを出す
 - 既存コンポーネント、CSS、デザイントークンを尊重する
 - いきなり大改修せず、優先度に基づいて段階的に改善する
-- 観察が必要な評価では、実際の画面と操作結果を根拠にする
+- 観察が必要な評価と、直した後の検証では、実際の画面と操作結果を根拠にする
 
 ## ライセンス
 

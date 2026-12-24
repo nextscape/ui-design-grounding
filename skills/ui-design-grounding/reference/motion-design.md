@@ -31,14 +31,14 @@ UIの状態変化やフィードバックをアニメーションで伝え、ユ
 
 | カテゴリ | デュレーション | 用途 |
 |---------|-------------|------|
-| 即座のフィードバック | 100-150ms | hover、active states、ボタン押下 |
-| 状態変化 | 200-300ms | トグル、スイッチ、タブ切り替え |
+| 即座のフィードバック | 100-150ms | hover・active・focus の変化、ボタン押下 |
+| 状態変化、出現と消失 | 200-300ms | トグル、スイッチ、タブ切り替え、操作で出し入れする要素（モーダル、ドロップダウン、トースト） |
 | レイアウト変化 | 300-500ms | アコーディオン、パネルスライド |
 | エントランス | 500-800ms | ページ遷移、セクション入場 |
 
 **判断基準：**
 - 上記はデフォルト値。コンテキストにより調整可
-- 退出は入場の約75%に設定。ユーザーは次のアクションに移りたいため待たせない
+- 退出は入場の約75%に設定する（入場 240ms なら退出 180ms）。退出だけは、上の表の下限 200ms より短くてよい。ユーザーは次のアクションに移りたいため待たせない
 - 小さい要素ほど短く、大きい要素ほど長く
 - 長すぎると「遅い」、短すぎると変化に気づかない
 
@@ -73,32 +73,49 @@ UIの状態変化やフィードバックをアニメーションで伝え、ユ
 
 ## アニメーション性能ルール
 
-### 最重要ルール：transform と opacity のみアニメーションする
+### 最重要ルール：動かすのは transform と opacity
 
-`transform` と `opacity` のみをアニメーションする。これが最重要ルール。
+移動・拡縮・回転は `transform`、出現と消失は `opacity` で表す。
 
-**理由：** この2つはコンポジターレイヤーで処理され、レイアウト/ペイント再計算を起こさない。他プロパティ（`width`, `height`, `padding`, `margin` 等）はレイアウト再計算を起こしフレーム落ちの原因になる。
+- **例外は高さの開閉だけ。** アコーディオンなどは `grid-template-rows: 0fr → 1fr` で開閉する（コードは後述「高さの開閉」）
+- **色・背景色・影の変化は、小さい要素の状態変化（hover など）に使ってよい。** ペイント（描き直し）は起きるが、レイアウトは動かさない
+
+**理由：** `transform` と `opacity` はコンポジターレイヤーで処理され、レイアウト/ペイント再計算を起こさない。`width`, `height`, `padding`, `margin` 等はレイアウト再計算を起こしフレーム落ちの原因になる。
 
 ### 禁止されるプロパティのアニメーション
 
-- `width`, `height`
+- `width`, `height`（`max-height` 等の上限・下限も含む）
 - `padding`, `margin`
-- `top`, `left`, `right`, `bottom`（`position: absolute/fixed` 時。代わりに `transform: translate()`）
+- `top`, `left`, `right`, `bottom`（`position` の種類によらない。代わりに `transform: translate()`）
 - `border-width`
-- `font-size`
+- `font-size`, `line-height`
+- `grid-template-columns`, `grid-template-rows`（高さの開閉を除く）
+- `all`（`transition: all` は上のプロパティまで動かす。動かすプロパティを名前で書く）
 
-### 高さアニメーションの代替手段
+### 高さの開閉
 
-高さ変化（アコーディオン等）には `grid-template-rows` を使う。
+高さの開閉（アコーディオン等）には `grid-template-rows` を使う。
 
 ```css
 .accordion-content {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 300ms var(--ease-out-quart);
+  visibility: hidden; /* 閉じている中身を、フォーカスと読み上げの対象から外す */
 }
-.accordion-content[data-open="true"] { grid-template-rows: 1fr; }
+.accordion-content[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+/* 余白と枠線は .inner の中の要素に付ける。.inner に付けると、閉じても残る */
 .accordion-content > .inner { overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .accordion-content {
+    transition-property: grid-template-rows, visibility;
+    transition-duration: 300ms;
+    transition-timing-function: var(--ease-out-quart);
+  }
+}
 ```
 
 ### will-change の使用制限
@@ -131,14 +148,15 @@ const observer = new IntersectionObserver(
 
 ```css
 .stagger-item {
-  opacity: 0;
-  transform: translateY(16px);
-  animation: stagger-in 300ms var(--ease-out-quart) forwards;
+  animation: fade-in 300ms var(--ease-out-quart) backwards;
   animation-delay: calc(var(--i, 0) * 50ms);
 }
-@keyframes stagger-in {
-  to { opacity: 1; transform: translateY(0); }
+/* 移動は、動きを減らす設定でないときだけ足す（後述「prefers-reduced-motion 対応」の基本形） */
+@media (prefers-reduced-motion: no-preference) {
+  .stagger-item { animation-name: fade-in, rise-in; }
 }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { transform: translateY(16px); } }
 ```
 
 HTMLでは各要素に `style="--i: 0"`, `"--i: 1"` … とインデックスを渡す。
@@ -155,37 +173,63 @@ HTMLでは各要素に `style="--i: 0"`, `"--i: 1"` … とインデックスを
 `prefers-reduced-motion` への対応は**必須**。
 
 **理由：**
-- 40歳以上の成人の約35%がモーションに敏感
+- 米国の調査（2001〜2004年の国民健康栄養調査）では、40歳以上の 35.4% に、平衡感覚の検査で前庭機能の低下が見られた。動きに敏感な人の割合を直接示す数字ではないが、少数の例外として扱える規模ではない
 - 前庭障害を持つユーザーには過度なアニメーションが身体的不快感を引き起こす
-- WCAG 2.1 達成基準 2.3.3（インタラクションによるアニメーション）に関連
+- WCAG 2.1 達成基準 2.3.3 インタラクションによるアニメーション（AAA）に関連
 
 ### 実装パターン
+
+**基本形（新しく作るとき）：** 素の状態には、色と `opacity` の変化だけを書く。移動・拡縮・回転と高さの開閉は、`prefers-reduced-motion: no-preference` の中で足す。処理中の表示（スピナー等）は止めないので、素の状態に書く。
+
+```css
+/* モーダルの出現。減らす設定のときは、opacity のクロスフェードだけが残る */
+dialog[open] { animation: fade-in 250ms var(--ease-out-quart); }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation-name: fade-in, scale-in; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes scale-in { from { transform: scale(0.95); } }
+```
+
+**一括で止める形（既存のコードに後から足すとき）：** すべての動きを止めてから、残すものをクラスで戻す。クラス名はプロジェクトのものに置き換える。
 
 ```css
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.2s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  /* クロスフェードは維持（移動を伴わない opacity 変化） */
-  .fade-transition { transition: opacity 0.2s ease; }
+  /* 残す：処理中の表示。疑似要素で描いていることがあるので、疑似要素も書く */
+  .spinner, .spinner::before, .spinner::after {
+    animation-duration: 1s !important; /* 元の値に合わせる */
+    animation-iteration-count: infinite !important;
+  }
+  /* 残す：クロスフェード。対象を opacity に絞るので、同じ要素の移動は止まる */
+  .fade-transition { transition: opacity 200ms ease-out !important; }
 }
 ```
 
+- 戻す側にも `!important` を付ける。付けないと、一括の指定に負ける
+- `0s` や `none` でなく `0.01ms` にするのは、`transitionend` を待つ JS を止めないため
+- 全要素に一瞬の `transition` が付くので、スタイルを変えた直後に JS で寸法や位置を読むと、変える前の値が返る。読む要素には `transition: none !important` を足す
+
+JS のアニメーション（Web Animations API やライブラリ）と View Transitions は、上の CSS では止まらないので、`matchMedia('(prefers-reduced-motion: reduce)')` で分ける。
+
 **判断基準：**
-- 装飾的アニメーション（エントランス、パララックス、ホバー等）は無効化またはクロスフェードに代替
-- 機能的インジケーター（ローディングスピナー、プログレスバー等）は維持。処理中フィードバックは無効化しない
-- 完全削除でなく、クロスフェード（`opacity` のみのトランジション）で代替
+- 止める：移動・拡縮・回転・パララックス。装飾だけの動きは無くし、出現と消失はクロスフェード（`opacity` だけの変化）に替える
+- 残す：処理中の表示（スピナー、プログレスバー等）、色と `opacity` の変化。色や `opacity` の変化は、見た目の大きさ・形・位置を変えない限り、WCAG の「動き」（motion animation）に含まれない
 
 ## 知覚的パフォーマンス
 
 ユーザーが感じる速度は実際の処理速度と異なる。モーションで知覚的パフォーマンスを向上させる。
 
-### 80ms 閾値
-- 操作から 80ms 以内のフィードバックは「即座」と感じる
+### 100ms 閾値
+- 操作から 100ms 以内に変化が始まると「即座」と感じる
 - 超えると「待っている」感覚が生じ始める
-- ボタンの `:active` 等、即座のフィードバックはこの閾値内に収める
+- ボタンの `:active` 等、即座のフィードバックはこの閾値内に変化を始める（変化にかける時間は「デュレーション体系」の 100-150ms）
 
 ### 先行開始（Preemptive Start）
 アクション前に準備を開始する。例：`mousedown` でアニメーション準備、`click` で実行／`hover` でリソースのプリフェッチ。
@@ -219,7 +263,7 @@ HTMLでは各要素に `style="--i: 0"`, `"--i: 1"` … とインデックスを
 
 **判断例：**
 - ドロップダウン開閉（頻繁、小さい）→ 200ms
-- モーダル表示（まれ、大きい）→ 300-400ms
+- モーダル表示（まれ、大きい）→ 200-300ms
 - ページ遷移（まれ、全体）→ 500ms
 
 **トレードオフ：** 知覚的パフォーマンス vs 実装複雑性。高頻度操作ほど最適化の投資対効果が高い。
@@ -235,12 +279,12 @@ HTMLでは各要素に `style="--i: 0"`, `"--i: 1"` … とインデックスを
 
 ## よくある失敗パターン
 
-- **バウンス/エラスティックイージングの使用** — 改善：`ease-out-quart`/`ease-out-quint` でスムーズに減速
-- **レイアウトプロパティのアニメーション** — `width`/`height` のトランジション。改善：`transform: scale()` や `grid-template-rows` で代替
+- **バウンス/エラスティックイージングの使用** — 改善：`--ease-out-quart`/`--ease-out-quint` でスムーズに減速
+- **レイアウトプロパティのアニメーション** — `width`/`height` のトランジション。改善：移動と拡縮は `transform`、高さの開閉は `grid-template-rows` で表す
 - **目的のないアニメーション** — ロゴ回転、背景パルス。改善：全アニメーションに機能的目的（フィードバック、空間関係、状態変化）を持たせる
 - **過剰なアニメーション** — 全要素が独立して動く。改善：注目すべき変化にのみ適用し全体の動きを抑制
-- **prefers-reduced-motion 未対応** — 改善：`@media (prefers-reduced-motion: reduce)` でクロスフェードに代替し、機能的インジケーターのみ維持
-- **CSSデフォルトの `ease` に依存** — `transition: all 0.3s ease` の使い回し。改善：用途別の指数関数カーブをカスタムプロパティで定義し使い分け
+- **prefers-reduced-motion 未対応** — 改善：新しく作るときは基本形で書き、既存のコードには一括で止める形を足す（「prefers-reduced-motion 対応」）
+- **CSSデフォルトの `ease` に依存** — `transition: all 0.3s ease` の使い回し。改善：用途別の指数関数カーブをカスタムプロパティで定義し使い分け、動かすプロパティは名前で書く
 - **`will-change` の乱用** — 改善：使用せずブラウザの最適化に任せ、測定で問題確認時のみ限定使用
 - **scroll イベントリスナーによるスクロールアニメーション** — 改善：Intersection Observer API を使用
 
@@ -252,6 +296,8 @@ HTMLでは各要素に `style="--i: 0"`, `"--i: 1"` … とインデックスを
 - `implement-ui` — UI実装時のモーション・トランジション実装に参照
 - `boost-ui` — 視覚的インパクト強化時のモーション演出に参照
 - `calm-ui` — 視覚的ノイズ軽減時のアニメーション抑制・prefers-reduced-motion 対応に参照
+- `scan-ui` — 取得した動きの時間・イージングの整理に参照
+- `polish-ui` — 仕上げの点検時の動きの時間・低減設定の確認に参照
 - デュレーションとイージングの選定時にデフォルト値として参照する
 
 **関連リファレンス:**

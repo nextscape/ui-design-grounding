@@ -70,7 +70,7 @@
 
 **実装ガイダンス：**
 - 背景色：明度を 5-10% 変化
-- `transition` で 150-200ms の滑らかな変化
+- `transition` で 100-150ms の滑らかな変化
 - タッチデバイスでは無効化（`@media (hover: hover)`）
 
 ```css
@@ -104,7 +104,7 @@ Tab キーでフォーカスが当たった状態。**Hover と Focus は別の�
 クリック・タップされている最中の状態。押下感のフィードバックを与える。
 
 **設計基準：**
-- クリック/タップ時に即座に（100ms以内）視覚変化がある
+- クリック/タップの直後（100ms以内）に視覚変化が始まる
 - 「押している」感覚が伝わる（わずかな縮小、色の深化、影の消失）
 - Default → Hover → Active の変化が段階的で自然
 
@@ -156,14 +156,14 @@ Tab キーでフォーカスが当たった状態。**Hover と Focus は別の�
 - 処理時間の見通しが伝わる（可能ならプログレス表示）
 
 **実装ガイダンス：**
-- ボタンを即座に Disabled にしてスピナー表示
+- ボタンに `aria-disabled="true"` を付けてスピナーを表示し、処理中に押されても何もしない（`disabled` 属性にすると、押したボタンからフォーカスが外れ、`body` に落ちる）
 - ボタン幅を固定してレイアウトシフトを防ぐ
 - `aria-busy="true"`
 - 短い処理（< 1秒）はスピナーを遅延表示（チラつき防止）
 - 詳細は後述「ローディングパターン」を参照
 
 ```html
-<button disabled aria-busy="true">
+<button aria-disabled="true" aria-busy="true">
   <span class="spinner" aria-hidden="true"></span>
   保存中...
 </button>
@@ -188,6 +188,7 @@ Tab キーでフォーカスが当たった状態。**Hover と Focus は別の�
 - アイコン + テキストの組み合わせで伝える
 
 ```html
+<!-- エラーになった後の状態。p は空のまま最初から置き、エラーになったら文字を入れる -->
 <input
   type="email"
   aria-invalid="true"
@@ -213,12 +214,16 @@ Tab キーでフォーカスが当たった状態。**Hover と Focus は別の�
 **実装ガイダンス：**
 - Toast / Snackbar で非侵入的に通知
 - チェックマークアイコンで補強
-- `role="status"` でスクリーンリーダーに通知
+- `role="status"` でスクリーンリーダーに通知。入れ物は空のまま最初から置き、終わったら中にトーストを足す（理由は `accessibility.md`「更新の通知」）
 - 自動消去のタイマーを設定
 
 ```html
-<div role="status" class="toast toast--success">
-  変更を保存しました
+<!-- 最初から置く、空の入れ物 -->
+<div role="status" class="toast-area"></div>
+
+<!-- 保存が終わった後 -->
+<div role="status" class="toast-area">
+  <p class="toast toast--success">変更を保存しました</p>
 </div>
 ```
 
@@ -245,7 +250,7 @@ Tab キーでフォーカスが当たった状態。**Hover と Focus は別の�
 
 /* キーボードフォーカス時のみリングを表示 */
 :focus-visible {
-  outline: 2px solid var(--color-focus-ring, #2563eb);
+  outline: 2px solid var(--color-focus, #2563eb);
   outline-offset: 2px;
 }
 
@@ -290,7 +295,8 @@ Tab キーでフォーカスが当たった状態。**Hover と Focus は別の�
 - エラーメッセージはフィールドの**下**に配置
 - `aria-describedby` でフィールドとメッセージを関連付け
 - `aria-invalid="true"` でエラー状態としてマーク
-- 動的に表示される場合はメッセージに `role="alert"` を設定
+- 後から出るエラーは、メッセージの入れ物に `role="alert"` を付けて空のまま最初から置き、エラーになったら文字を入れる（理由は `accessibility.md`「更新の通知」）
+- 送信で複数のエラーが一度に出るときは、最初のエラーの欄へフォーカスを移す（文は `aria-describedby` で伝わる）。欄ごとの `role="alert"` は、欄を離れたときに 1 件ずつ出すエラーのためのもの。一度に出すと欄の数だけ割り込むので、送信のときだけ検査するフォームには付けない
 
 ## ローディングパターン
 
@@ -332,8 +338,8 @@ Tooltip、ドロップダウンメニュー、非モーダルなオーバーレ�
 - アクセシビリティのセマンティクスが組み込まれている
 
 ```html
-<button popovertarget="menu">メニューを開く</button>
-<div id="menu" popover>
+<button class="menu-trigger" popovertarget="menu">メニューを開く</button>
+<div class="menu" id="menu" popover>
   <ul>
     <li><a href="/settings">設定</a></li>
     <li><a href="/profile">プロフィール</a></li>
@@ -341,15 +347,18 @@ Tooltip、ドロップダウンメニュー、非モーダルなオーバーレ�
 </div>
 ```
 
+既定では画面の中央に出る。トリガーのすぐ下に出すときは、後述「ドロップダウンの配置問題」の 2 の CSS を足す。
+
 ### モーダルには `<dialog>` 要素を使用する
 
 - モーダルダイアログには `<dialog>` 要素と `showModal()` を使う
 - `<dialog>` は自動的に `inert` の効果を持つ（背景要素が操作不能になる）
 - フォーカストラップが自動的に機能し、Escape で閉じる動作が組み込まれている
+- 中の見出しを `aria-labelledby` で指して名前を付ける。無いと、何のダイアログかが読み上げで分からない（WCAG 2.2 の 4.1.2、A）
 
 ```html
-<dialog id="confirm-dialog">
-  <h2>確認</h2>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">確認</h2>
   <p>この操作を実行しますか？</p>
   <form method="dialog">
     <button value="cancel">キャンセル</button>
@@ -370,8 +379,8 @@ document.getElementById('confirm-dialog').showModal();
 <main inert>
   <!-- モーダル表示中はメインコンテンツを操作不能にする -->
 </main>
-<div class="custom-modal" role="dialog" aria-modal="true">
-  ...
+<div class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <h2 id="modal-title">...</h2>
 </div>
 ```
 
@@ -385,9 +394,9 @@ document.getElementById('confirm-dialog').showModal();
 
 ### 解決策（優先度順）
 
-**1. CSS Anchor Positioning（Chrome 125+）**
+**1. CSS Anchor Positioning**
 
-最新仕様。ブラウザが自動的にアンカー要素に対して配置する。
+ブラウザが自動的にアンカー要素に対して配置する。スクロールにも追従する。
 
 ```css
 .trigger {
@@ -398,19 +407,38 @@ document.getElementById('confirm-dialog').showModal();
   position-anchor: --dropdown-trigger;
   top: anchor(bottom);
   left: anchor(left);
+  width: max-content; /* 画面の端で狭まって折り返すのを防ぐ。はみ出すときは、次の指定で反転する */
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; /* 入りきらない向きだけ反転する */
 }
 ```
 
+祖先に `transform` や `filter` があると、`position: fixed` の基準がその祖先に変わり、`overflow: hidden` で再び見切れる（4 も同じ）。その場合は 2 か 3 を使う。
+
 **2. Popover API + Anchor の組み合わせ**
 
-Popover API のトップレイヤー描画と組み合わせる。
+トップレイヤーに描画されるので、祖先の `overflow` や `transform` の影響を受けない。HTML は「Popover API の活用」の例を使う。
 
-```html
-<button popovertarget="dropdown" style="anchor-name: --btn">開く</button>
-<div id="dropdown" popover style="position-anchor: --btn; top: anchor(bottom);">
-  ...
-</div>
+```css
+.menu-trigger {
+  anchor-name: --menu-trigger;
+}
+.menu {
+  position-anchor: --menu-trigger;
+  /* [popover] の既定の margin: auto と inset: 0 を消す。残すと画面の中央寄りに出る */
+  margin: 0;
+  inset: auto;
+  top: anchor(bottom);
+  left: anchor(left);
+  width: max-content; /* 画面の端で狭まって折り返すのを防ぐ。はみ出すときは、次の指定で反転する */
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; /* 入りきらない向きだけ反転する */
+}
 ```
+
+**1 と 2 に共通する注意：**
+- **対応ブラウザ**：Chrome / Edge 125、Safari 26、Firefox 147 以降（MDN、2026年12月時点）。Chrome / Edge では、`position-try-fallbacks` は 128、`anchor-scope` は 131 以降
+- **未対応のブラウザも対象にするとき**：この CSS を `@supports (anchor-name: --a)` で囲み、対応していないブラウザでは 3 か 4 の方法で配置する
+- **同じ部品が複数あるとき**：同じ `anchor-name` が複数あると、ほかの部品のトリガー（通常は最後の要素）の下に出る。トリガーとメニューを包む要素（一覧の行など）に、同じ名前の `anchor-scope` を付けて分ける（2 なら `anchor-scope: --menu-trigger`）
+- **画面の右端に近いとき**：`flip-inline` が右揃えに切り替える。いつも右揃えにするなら、`left: anchor(left)` の代わりに `right: anchor(right)` を使う
 
 **3. Portal / Teleport パターン（React, Vue 等）**
 
@@ -480,27 +508,7 @@ DOM ツリー最上位（`<body>` 直下）にレンダリングし、`overflow:
 
 ### スキップリンク
 
-ページ上部に**スキップリンク**を配置し、キーボードユーザーがナビゲーションを飛ばしてメインコンテンツに直接移動できるようにする。
-
-```html
-<a href="#main-content" class="skip-link">
-  メインコンテンツへスキップ
-</a>
-```
-
-```css
-.skip-link {
-  position: absolute;
-  top: -100%;
-  left: 0;
-}
-.skip-link:focus {
-  top: 0;
-  z-index: 9999;
-  background: var(--color-bg);
-  padding: 0.5rem 1rem;
-}
-```
+ページの先頭に**スキップリンク**を置き、キーボードユーザーがナビゲーションを飛ばして本文へ移れるようにする。フォーカスしたときだけ見せる。HTML と CSS は `accessibility.md`「スキップリンク」にある。
 
 ## ジェスチャーの発見可能性
 
@@ -517,9 +525,9 @@ DOM ツリー最上位（`<body>` 直下）にレンダリングし、`overflow:
 
 アニメーションの詳細な設計（イージング、デュレーション、トランジションの種類など）は motion-design のリファレンスを参照。ここではインタラクションフィードバックに関連する原則のみを記載する。
 
-- 状態変化（Hover、Active、Focus）のトランジションは 150-200ms
-- 要素の出現・消失は 200-300ms
-- `prefers-reduced-motion` に対応：装飾的アニメーションは無効化、機能的アニメーションは簡略化（実装コードは `motion-design.md` が所有）
+- Hover・Active・Focus の変化は 100-150ms
+- 要素の出現は 200-300ms、消失はその約75%
+- `prefers-reduced-motion` に対応：移動・拡縮・回転は止め、クロスフェードと処理中の表示は残す（実装コードは `motion-design.md` が所有）
 
 ## 判断に迷いやすいポイント
 
@@ -546,6 +554,8 @@ DOM ツリー最上位（`<body>` 直下）にレンダリングし、`overflow:
 
 **判断基準：** その情報はタッチでも必要か／常時表示でも視覚的に問題ないか／Hover 以外のトリガー（クリック、フォーカス）で表示できるか
 
+Hover で出す場合は、Esc で消せる・出た内容の上へポインタを動かしても消えない・時間で消えない、の 3 つを満たす（WCAG 2.2 の 1.4.13、AA。`accessibility.md`「ホバーやフォーカスで出る内容」）。
+
 **判断例：**
 - ツールチップ → タッチではタップで表示、またはラベルを常時表示
 - プレビュー → クリックで表示、またはインライン表示
@@ -566,7 +576,7 @@ DOM ツリー最上位（`<body>` 直下）にレンダリングし、`overflow:
 - **Hover のみに依存する情報**：Hover しないと操作ボタンが見えない行 → 常時表示するか、タッチでも発見可能な代替手段を提供
 - **プレースホルダーをラベル代わりにする** → ラベルを常に表示し、プレースホルダーは補助的な例示にとどめる
 - **キーストロークごとのバリデーション** → blur 時にバリデーションし、エラー表示後はリアルタイムで修正確認
-- **`overflow: hidden` によるドロップダウンの見切れ** → Portal パターン、Popover API、または `position: fixed` を使用
+- **`overflow: hidden` によるドロップダウンの見切れ** → CSS Anchor Positioning、Popover API、Portal パターン、`position: fixed` の順に検討（「ドロップダウンの配置問題」）
 - **z-index の競合**：場当たり的に値を増やして管理不能になる → Popover API やトップレイヤーを活用し、z-index のスケールをデザイントークンで管理
 - **フィードバックの欠如**：クリックしても反応がなく処理中か分からない → 即座の視覚フィードバック、Loading 状態の表示
 - **確認ダイアログの乱用**：すべての操作に「本当に実行しますか？」 → 日常的操作は Undo、確認ダイアログは高リスク操作に限定
@@ -576,10 +586,14 @@ DOM ツリー最上位（`<body>` 直下）にレンダリングし、`overflow:
 
 以下のコマンドスキルから参照される:
 - `score-ui` — UI品質スコアリングのインタラクション評価時に参照
+- `access-ui` — キーボード操作・フォーカス・モーダル・エラー表示の検出と修正時に参照
 - `guard-ui` — エッジケース堅牢化時のインタラクション状態・エラーハンドリング設計に参照
 - `adapt-ui` — レスポンシブ適応時の入力方式対応・タッチ対応に参照
 - `animate-ui` — アニメーション実装時のインタラクションフィードバック設計に参照
 - `polish-ui` — UI修正適用時のインタラクション改善に参照
+- `init-design` — DESIGN.md 生成時の状態（hover・focus・disabled など）の定義に参照
+- `scan-ui` — 取得した状態の差分の整理に参照
+- `implement-ui` — UI実装時の入力欄・フォーカス・操作の状態の実装に参照
 - インタラクション設計時の判断基準として参照する
 - UIレビュー時のインタラクション評価の判断材料として使う
 - 8つのインタラクティブ状態をチェックリストとして、各状態の設計漏れを確認する
