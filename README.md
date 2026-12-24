@@ -409,4 +409,4 @@ docs/
 
 ## ライセンス
 
-MIT
+[MIT](LICENSE)
